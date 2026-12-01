@@ -127,6 +127,7 @@ function load_hash(no_refresh) {
         v = decodeURIComponent(v[1]);
 
         switch(k) {
+            // Map Tile
             case "mt":
                 if(map && baseMaps.hasOwnProperty(v)) {
                     map.removeLayer(baseMaps[selectedLayer]);
@@ -134,11 +135,13 @@ function load_hash(no_refresh) {
                     map.addLayer(baseMaps[v]);
                 }
                 break;
+            // Map Zoom
             case "mz":
                 if (map) {
                     map.setZoom(parseInt(v));
                 }
                 break;
+            // Map Centre
             case "mc":
                 def.zoom = false;
                 manual_pan = true;
@@ -148,6 +151,7 @@ function load_hash(no_refresh) {
                     map.panTo(latlng);
                 }
                 break;
+            // Follow (Balloon that's open in the sidebar)
             case "f":
                 if (isProfessional()) {
                     v = v.toUpperCase();
@@ -156,6 +160,7 @@ function load_hash(no_refresh) {
                 follow_vehicle = v;
                 def.focus = v;
                 break;
+            // Time Peroid
             case "qm":
                 def.mode = validateTimePeriod(v);
                 break;
@@ -166,6 +171,7 @@ function load_hash(no_refresh) {
                 def.query = v;
                 $("header .search input[type='text']").val(v);
                 break;
+            // Nyan Cat Icons
             case "nyan":
                 def[k] = !!parseInt(v);
                 break;
@@ -173,16 +179,19 @@ function load_hash(no_refresh) {
                 focusID = v;
                 gotoSite(v);
                 break;
-            case "box": // Professional Only
+            // Side Panel Open
+            case "box":
                 def[k] = v;
                 break;
+            // Hast du etwas Zeit für mich?
             case "nena":
                 def[k] = !!parseInt(v);
                 break;
+            // Amaetur by default, the ballon's colour is determined by the order they loaded in, hence index
             case "indexColouring":
                 def[k] = !!parseInt(v);
                 break;
-            // Amateur Only
+            // Modulation Filter (Amateur Only)
             case "mo":
                 modulationFilterElement = document.getElementById("modulationfilter")
                 // load_hash gets called a number of times, including in "callBack", so I can skip setting the modulation filter element if it's null
@@ -196,7 +205,9 @@ function load_hash(no_refresh) {
 
     // check if we should force refresh
     ['mode','query','nyan','nena','indexColouring'].forEach(function(k) {
-        if(wvar[k] != def[k]) refresh = true;
+        if(wvar[k] != def[k]) { 
+            refresh = true;
+        }
     });
 
     $.extend(true, wvar, def);
@@ -213,25 +224,23 @@ function load_hash(no_refresh) {
     
         // force refresh
         if(!no_refresh) {
-        if(refresh) {
-            zoomed_in = false;
-            clean_refresh(wvar.mode, true);
+            if(refresh) {
+                zoomed_in = false;
+                clean_refresh(wvar.mode, true);
+            }
+            else if(refocus) {
+                $(".row.active").removeClass('active');
+                $(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
+                followVehicle(wvar.focus, manual_pan, true);
+            }
         }
-        else if(refocus) {
-            $(".row.active").removeClass('active');
-            $(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
-            followVehicle(wvar.focus, manual_pan, true);
-        }
-        }
-
         lhash_update();
     }
 }
 window.onhashchange = load_hash;
 
 var params = window.location.search.substring(1).split('&');
-
-for(var idx in params) {
+for (var idx in params) {
     var line = params[idx].split('=');
     if(line.length < 2) continue;
 
