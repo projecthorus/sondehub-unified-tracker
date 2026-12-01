@@ -189,14 +189,29 @@ var modeList = {
 }
 
 function setTimePeriod(text) {
-    if(!modeList[text] || !modeList[text].isActive || modeList[text].isLongMode) {
-        return (is_mobile) ? modeDefaultMobile : modeDefault;
+    var returnString = (is_mobile) ? modeDefaultMobile : modeDefault;
+
+    if (isTimePeriodSelectionValid(text)) {
+        returnString = text;
     }
-    return text;
+    return returnString;
 }
 
-function isLongMode(text) {
-    return modeList[text].isLongMode;
+function isTimePeriodSelectionValid(text) {
+    return isTimePeriodActive(text) && isTimePeriodEnabled(text)
+}
+
+function isTimePeriodLongMode(text) {
+    return modeList[text]?.isLongMode ?? false;
+}
+
+function isTimePeriodActive(text) {
+    return modeList[text] && (modeList[text].isActive ?? false);
+}
+
+function isTimePeriodEnabled(text) {
+    const search = document.querySelector("header .search input[type='text']");
+    return !!(!isTimePeriodLongMode(text) || search.value?.trim());
 }
 
 // Professional
@@ -927,12 +942,12 @@ function load() {
             selectbox.style = "width:auto !important;height:30px;";
 
             for (const [key, value] of Object.entries(modeList)) {
-                if (value.isActive) {
+                if (isTimePeriodActive(key)) {
                     var option = document.createElement("option");
                     option.value = key;
                     option.innerText = value.name;
 
-                    if (value.isLongMode) {
+                    if (!isTimePeriodEnabled(key)) {
                         option.disabled = true;
                     }
                     selectbox.appendChild(option)
@@ -1217,7 +1232,7 @@ function setLongTimePeriods(state){
     $("#timeperiod option").each(function() {
         var $thisOption = $(this);
     
-        if(isLongMode($thisOption.val())){
+        if(isTimePeriodLongMode($thisOption.val())){
             if(state){
                 $thisOption.attr("disabled", false);
             } else {
