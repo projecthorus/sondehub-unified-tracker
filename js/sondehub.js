@@ -115,7 +115,6 @@ var notamOverlay = null;
 var svgRenderer = L.svg();
 
 var modeList = {
-    // "Position",
     "0": {
         "name": "Live only",
         "isActive": true,
@@ -188,11 +187,11 @@ var modeList = {
     }
 }
 
-function setTimePeriod(text) {
+function validateTimePeriod(text) {
     var returnString = (is_mobile) ? modeDefaultMobile : modeDefault;
 
     if (isTimePeriodSelectionValid(text)) {
-        returnString = text;
+        returnString = text.toLowerCase().replace(/_/g, ' ');
     }
     return returnString;
 }
@@ -820,7 +819,7 @@ function clean_refresh(text, force, history_step) {
     } catch (err) {console.error(err)}
 
     // reset mode if, invalid mode is specified
-    text = setTimePeriod(text);
+    text = validateTimePeriod(text);
 
     wvar.mode = text;
     document.getElementById("timeperiod").value = text;
@@ -2307,7 +2306,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
   $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
 
   // redraw canvas
-  if(wvar.mode != "Position" && vehicle.graph_data.length) {
+  if (vehicle.graph_data.length) {
       var can = $('.vehicle'+vehicle.uuid+' .graph');
       if (vehicle.vehicle_type!="car") {
         drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
@@ -3973,17 +3972,11 @@ function addPosition(position) {
         }
 
         // add the new position
-        if(wvar.mode == "Position") {
-            vehicle.num_positions= 1;
-            vehicle.positions[0] = new_latlng;
-            vehicle.positions_ts[0] = new_ts;
-        } else {
-            vehicle.positions.push(new_latlng);
-            vehicle.positions_ts.push(new_ts);
-            vehicle.positions_ids.push(position.position_id);
-            vehicle.positions_alts.push(new_alt)
-            vehicle.num_positions++;
-        }
+        vehicle.positions.push(new_latlng);
+        vehicle.positions_ts.push(new_ts);
+        vehicle.positions_ids.push(position.position_id);
+        vehicle.positions_alts.push(new_alt)
+        vehicle.num_positions++;
 
         // increment length
         var poslen = vehicle.num_positions;
@@ -4031,9 +4024,6 @@ function addPosition(position) {
 
         vehicle.curr_position = position;
         graphAddPosition(vcallsign, position);
-    }
-    else if(wvar.mode == "Position") { // we don't splice old postions in latest position mode
-        return;
     }
     else {
         if(vehicle.positions_ts.indexOf(new_ts) > -1) return; // duplicate packet
@@ -4353,8 +4343,7 @@ function refresh() {
 
   $("#stText").text("loading |");
 
-  var mode = wvar.mode.toLowerCase();
-  mode = (mode == "position") ? "latest" : mode.replace(/ /g,"");
+  var mode = wvar.mode;
 
   if (wvar.query) {
     var data_str = "duration=" + mode + "&payload_callsign=" + encodeURIComponent(wvar.query); // Amateur
@@ -4480,8 +4469,7 @@ function refreshSingleNew(serial) {
     ajax_inprogress_single_new = true;
 
     // Only request backlog data from the current time period.
-    var mode = wvar.mode.toLowerCase();
-    mode = (mode == "position") ? "latest" : mode.replace(/ /g,"");
+    var mode = wvar.mode;
     var data_str = "duration=" + mode + "&payload_callsign=" + serial;
 
 
@@ -4843,8 +4831,7 @@ function refreshNewReceivers(initial, serial) {
         data_str = "duration=3d&uploader_callsign=" + serial;
     }
     else if (initial == true) {
-        var mode = wvar.mode.toLowerCase();
-        mode = (mode == "position") ? "latest" : mode.replace(/ /g,"");
+        var mode = wvar.mode;
         data_str = "duration=" + mode;
     } else {
         data_str = "duration=1m";

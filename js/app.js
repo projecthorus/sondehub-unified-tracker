@@ -26,7 +26,7 @@ function lhash_update(history_step) {
     hash += "&mz=" + map.getZoom();
 
     if(!/^[a-z0-9]{32}$/ig.exec(wvar.query)) {
-        hash += "&qm=" + wvar.mode.replace(/ /g, '_');
+        hash += "&qm=" + wvar.mode;
     }
 
     if(follow_vehicle === null || manual_pan) {
@@ -157,7 +157,7 @@ function load_hash(no_refresh) {
                 def.focus = v;
                 break;
             case "qm":
-                def.mode = setTimePeriod(v.replace(/_/g, ' '));
+                def.mode = validateTimePeriod(v);
                 break;
             case "q":
                 if (isProfessional()) {
@@ -239,8 +239,6 @@ for(var idx in params) {
         case "embed":
             if(line[1] == "1") {
                 wvar.enabled = true;
-                // if(!is_mobile) wvar.mode = '3d'; // Amateur
-                if(!is_mobile) wvar.mode = 'All'; // Professional
             }
             break;
         case "hidelist": if(line[1] == "1") wvar.vlist = false; break;
@@ -253,7 +251,6 @@ for(var idx in params) {
         case "nyan": wvar.nyan = true; break;
         case "focus": wvar.focus = decodeURIComponent(line[1]); break;
         case "docid": wvar.docid = line[1]; break;
-        case "mode": wvar.mode = decodeURIComponent(line[1]); break;
         case "nena": wvar.nena = true; break;
         case "indexColouring": 
             wvar.indexColouring = line[1] == "1";
