@@ -109,7 +109,7 @@ function updateLegend(pos) {
 
         // set timebox
         var date = new Date(pos.x1);
-        $('#timebox').removeClass('present').addClass('past');
+        switchPast(timebox);
         updateTimebox(date);
     }
 }
