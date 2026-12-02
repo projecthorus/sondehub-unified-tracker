@@ -1792,9 +1792,6 @@ function followVehicle(vcallsign, noPan, force) {
 
 		follow_vehicle = vcallsign;
 		vehicles[follow_vehicle].follow = true;
-        if (isProfessional()) {
-            updateHorizonVisibility();
-        }
 
         // add target mark
         $("#main .row.follow").removeClass("follow");
@@ -3849,7 +3846,6 @@ function addPosition(position) {
         }
         
         vehicles[vcallsign] = vehicle_info;    
-        updateHorizonVisibility(); // Professional
     }
 
     var vehicle = vehicles[vcallsign];
@@ -5420,22 +5416,7 @@ function hideHorizonRings(){
     }
 }
 
-function updateHorizonVisibility(){ // Only in Professional
-    // Only show horizon rings for the sonde we are currently 'following'
-    // (the last selected sonde)
-    hideHorizonRings();
 
-    if (follow_vehicle === null) return;
-    if (!vehicles.hasOwnProperty(follow_vehicle)) return;
-    if (vehicles[follow_vehicle].vehicle_type != "balloon") return;
-
-    map.addLayer(vehicles[follow_vehicle].horizon_circle);
-    map.addLayer(vehicles[follow_vehicle].subhorizon_circle);
-    vehicles[follow_vehicle].horizon_circle.fire("move");
-    vehicles[follow_vehicle].subhorizon_circle.fire("move");
-    map.addLayer(vehicles[follow_vehicle].horizon_circle_title);
-    map.addLayer(vehicles[follow_vehicle].subhorizon_circle_title);
-}
 
 function showHorizonRings(){ // Only in Amateur
     for(var vcallsign in vehicles) {
@@ -5444,6 +5425,8 @@ function showHorizonRings(){ // Only in Amateur
             map.addLayer(vehicles[vcallsign].subhorizon_circle);
             map.addLayer(vehicles[vcallsign].horizon_circle_title);
             map.addLayer(vehicles[vcallsign].subhorizon_circle_title);
+            vehicles[vcallsign].horizon_circle.fire("move")
+            vehicles[vcallsign].subhorizon_circle.fire("move")
         } else if ( vehicles[vcallsign].vehicle_type == "balloon" ) {
             if (vehicles[vcallsign].horizon_circle) map.removeLayer(vehicles[vcallsign].horizon_circle);
             if (vehicles[vcallsign].subhorizon_circle) map.removeLayer(vehicles[vcallsign].subhorizon_circle);
