@@ -6,7 +6,7 @@ var is_mobile = false;
 // hash url
 var history_supported = (typeof history !== 'undefined');
 
-var searchbox = document.querySelector("header .search input[type='text']");
+const searchbox = document.querySelector("header .search input[type='text']");
 
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
@@ -41,7 +41,7 @@ function lhash_update(history_step) {
 
     if(wvar.query !== "") {
         hash += "&q=" + wvar.query;
-        $("header .search input[type='text']").val(wvar.query);
+        searchbox.value = wvar.query;
     }
 
     // other vars
@@ -169,7 +169,7 @@ function load_hash(no_refresh) {
                     v = v.toUpperCase();
                 }
                 def.query = v;
-                $("header .search input[type='text']").val(v);
+                searchbox.value = v;
                 break;
             // Nyan Cat Icons
             case "nyan":
@@ -255,7 +255,7 @@ for (var idx in params) {
         case "expandgraph": if(line[1] == "1") wvar.graph_expanded = true; break;
         case "filter":
             wvar.query = decodeURIComponent(line[1]).replace(/;/g,",");
-            $("header .search input[type='text']").val(wvar.query);
+            searchbox.value = wvar.query;
             break;
         case "nyan": wvar.nyan = true; break;
         case "focus": wvar.focus = decodeURIComponent(line[1]); break;
@@ -1061,11 +1061,11 @@ $(window).ready(function() {
        e.preventDefault();
 
     // Combined both
-       var text = $("header .search input[type='text']").val().replace(/;/g,",");
+       var text = searchbox.value.replace(/;/g,",");
        if (isProfessional()) {
             text = text.toUpperCase();
        }
-       $("header .search input[type='text']")[0].value = text; // update field in case it wasn't already uppercase
+       searchbox.value = text; // update field in case it wasn't already uppercase
 
        if(text === wvar.query) return;
 

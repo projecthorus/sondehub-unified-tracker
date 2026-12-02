@@ -211,8 +211,7 @@ function isTimePeriodActive(text) {
 }
 
 function isTimePeriodEnabled(text) {
-    const search = document.querySelector("header .search input[type='text']");
-    return !!(!isTimePeriodLongMode(text) || search.value?.trim());
+    return !!(!isTimePeriodLongMode(text) || searchbox.value?.trim());
 }
 
 // Professional
@@ -5086,7 +5085,7 @@ function updateChase(r) {
 }
 
 function showRecoveredMap(serial) { // Professional Only
-    $("header .search input[type='text']").val(serial);
+    searchbox.value = serial;
 
     wvar.query = serial;
     stopFollow();
