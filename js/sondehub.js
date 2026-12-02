@@ -426,14 +426,13 @@ var ls_receivers = false;
 var ls_pred = false;
 
 // Professional Start
-    // AWS S3
-    AWS.config.region = 'us-east-1';
-    
-    var s3 = new AWS.S3({
-        params: {Bucket: 'history'},
-        endpoint: 'https://sondehub.org'
-    });
-    // Professional End
+// AWS S3
+AWS.config.region = 'us-east-1';
+var s3 = new AWS.S3({
+    params: {Bucket: 'history'},
+    endpoint: 'https://sondehub.org'
+});
+// Professional End
 
 var tempLaunchData = {};
 
@@ -1214,11 +1213,6 @@ function load() {
               $("#lookanglesbox .nofollow").fadeIn(500, "easeOut");
           }
         });
-        // Only in Amateur
-        // if there is enough screen space open aboutbox on startup
-        if (!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
-            $('.nav li[function=about]').click();
-        }
 
     }, 500);
 }
@@ -3464,13 +3458,13 @@ function addPosition(position) {
                 colorHash += vcallsign.charCodeAt(i);
             }
 
-            if (wvar.indexColouring) {
-                color_index = balloon_index++ % balloon_colors.length; // Amateur
-            }
-            else if (wvar.nena) {
+            if (wvar.nena) {
                 // All the balloon are red.
                 balloon_colors = ["#ff0000"]
                 color_index = 0;
+            }
+            else if (wvar.indexColouring) {
+                color_index = balloon_index++ % balloon_colors.length; // Amateur
             }
             else {
                 color_index = colorHash % balloon_colors.length; // Professional

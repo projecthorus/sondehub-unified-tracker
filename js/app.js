@@ -75,6 +75,10 @@ function switchPast(element){
     element.classList.remove('present');
 }
 
+function hashFeatureFlagChecker(v) {
+    return v == null || v.trim().length == 0 || !!parseInt(v);
+}
+
 function lhash_update(history_step) {
     history_step = !!history_step;
 
@@ -170,21 +174,12 @@ function load_hash(no_refresh) {
     // defaults
     manual_pan = false;
 
-    var def = {
-        mode: wvar.mode,
-        zoom: true,
-        focus: "",
-        query: "",
-        nyan: false,
-        indexColouring: isAmateur(),
-        nena: false,
-        box: ""
-    };
+    var def = {};
 
     parms.forEach(function(v) {
         v = v.split('=');
         k = v[0];
-        v = decodeURIComponent(v[1]);
+        v = decodeURIComponent(v[1] ?? "");
 
         switch(k) {
             // Map Tile
@@ -231,10 +226,6 @@ function load_hash(no_refresh) {
                 def.query = v;
                 searchbox.value = v;
                 break;
-            // Nyan Cat Icons
-            case "nyan":
-                def[k] = !!parseInt(v);
-                break;
             case "site":
                 focusID = v;
                 gotoSite(v);
@@ -243,13 +234,10 @@ function load_hash(no_refresh) {
             case "box":
                 def[k] = v;
                 break;
-            // Hast du etwas Zeit für mich?
-            case "nena":
-                def[k] = !!parseInt(v);
-                break;
-            // Amaetur by default, the ballon's colour is determined by the order they loaded in, hence index
-            case "indexColouring":
-                def[k] = !!parseInt(v);
+            case "nyan":  // Nyan Cat Icons
+            case "nena":  // Hast du etwas Zeit für mich?
+            case "indexColouring": // Amaetur by default, the ballon's colour is determined by the order they loaded in, hence index
+                def[k] = hashFeatureFlagChecker(v);
                 break;
             // Modulation Filter (Amateur Only)
             case "mo":
@@ -272,11 +260,16 @@ function load_hash(no_refresh) {
 
     $.extend(true, wvar, def);
     // Map condition and nested if statements only in professional
-    if(map){
-
+    if (map){
         hideQuerySelectorAll(".flatpage");
         if (def["box"]){
-            unhideElementById(def["box"]);
+            var element = document.getElementById(def["box"]);
+            if (element !== null) {
+                unhideElement(element);
+            }
+            else {
+                def["box"] = null;
+            }
         }
         checkSize(); // Professional Only 
         wvar["box"] = def["box"];
@@ -298,34 +291,6 @@ function load_hash(no_refresh) {
 }
 window.onhashchange = load_hash;
 
-var params = window.location.search.substring(1).split('&');
-for (var idx in params) {
-    var line = params[idx].split('=');
-    if(line.length < 2) continue;
-
-    switch(line[0]) {
-        case "embed":
-            if(line[1] == "1") {
-                wvar.enabled = true;
-            }
-            break;
-        case "hidelist": if(line[1] == "1") wvar.vlist = false; break;
-        case "hidegraph": if(line[1] == "1") wvar.graph = false; break;
-        case "expandgraph": if(line[1] == "1") wvar.graph_expanded = true; break;
-        case "filter":
-            wvar.query = decodeURIComponent(line[1]).replace(/;/g,",");
-            searchbox.value = wvar.query;
-            break;
-        case "nyan": wvar.nyan = true; break;
-        case "focus": wvar.focus = decodeURIComponent(line[1]); break;
-        case "docid": wvar.docid = line[1]; break;
-        case "nena": wvar.nena = true; break;
-        case "indexColouring": 
-            wvar.indexColouring = line[1] == "1";
-            break;
-    }
-}
-
 // loads the tracker interface
 function trackerInit() {
     // update current position if we geolocation is available
@@ -339,13 +304,12 @@ function trackerInit() {
         map.setView(coords, zoomLevel, {animate: false});
     }
 
-
-    $('#loading,#settingsbox,#aboutbox,#embedbox,#chasebox').hide(); // welcome screen //embedbox only in amateur
+    $('#loading').hide(); // welcome screen
     $('header,#main').show(); // interface elements
     checkSize();
 
     // if we there is enough screen space open aboutbox on startup
-    if(!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
+    if(!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900 && !wvar.box) {
         $('.nav li[function=about]').click(); 
     }
 
