@@ -249,11 +249,10 @@ function load_hash(no_refresh) {
     $.extend(true, wvar, def);
     // Map condition and nested if statements only in professional
     if(map){
-        if (!def["box"]){
-            $(".flatpage").hide()
-        } else {
-            $(".flatpage").hide()
-            $("#"+def["box"]).show()
+
+        hideQuerySelectorAll(".flatpage");
+        if (def["box"]){
+            unhideElementById(def["box"]);
         }
         checkSize(); // Professional Only 
         wvar["box"] = def["box"];
@@ -719,30 +718,27 @@ $(window).ready(function() {
     });
 
     // menu interface options
-    $('.nav')
-    .on('click', 'li', function() {
-        var e = $(this);
-        var name = e.attr('function');
+    document.querySelectorAll('.nav li').forEach((li) => {
+        li.addEventListener("click", () => {
+            var name = li.getAttribute('function');
 
-        // makes the menu buttons act like a switch
-        var box = $("#"+name+"box");
-        if (box.is(':visible')){
-            box.hide();
-        }
-        else {
-            $('.flatpage').hide();
-            box.show().scrollTop(0);
-        }
-        var visible_box = $(".flatpage:visible");
-        if (visible_box.length > 0){
-            wvar.box = visible_box[0].id
-        } else {
-            wvar.box = null
-        }
+            // makes the menu buttons act like a switch
+            var box = document.getElementById(name+"box");
+            if (box.checkVisibility()){
+                hideElement(box);
+                wvar.box = null;
+            }
+            else {
+                hideQuerySelectorAll('.flatpage');
+                unhideElement(box);
+                box.scrollTo(top);
+                wvar.box = box.id;
+            }
 
-        lhash_update(true);
-    
-        checkSize();
+            lhash_update(true);
+        
+            checkSize();
+        });
     });
 
     // toggle functionality for switch button
