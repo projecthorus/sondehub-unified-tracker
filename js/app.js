@@ -144,7 +144,7 @@ function lhash_update(history_step) {
 }
 
 // wvar detection
-var wvar = {
+const wvarTemplate = {
     enabled: false,
     vlist: true,
     graph: true,
@@ -160,6 +160,7 @@ var wvar = {
     box: ""
 };
 
+var wvar = structuredClone(wvarTemplate);
 
 function load_hash(no_refresh) {
     no_refresh = (no_refresh === null);
@@ -174,7 +175,7 @@ function load_hash(no_refresh) {
     // defaults
     manual_pan = false;
 
-    var def = {};
+    var def = structuredClone(wvarTemplate);
 
     parms.forEach(function(v) {
         v = v.split('=');
