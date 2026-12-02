@@ -188,12 +188,14 @@ var modeList = {
 }
 
 function validateTimePeriod(text) {
-    var returnString = (is_mobile) ? modeDefaultMobile : modeDefault;
-
     if (isTimePeriodSelectionValid(text)) {
-        returnString = text.toLowerCase().replace(/_/g, ' ');
+        return text.toLowerCase().replace(/_/g, ' ');
     }
-    return returnString;
+    return getDefaultTimePeriod;
+}
+
+function getDefaultTimePeriod() {
+    return (is_mobile) ? modeDefaultMobile : modeDefault;
 }
 
 function isTimePeriodSelectionValid(text) {

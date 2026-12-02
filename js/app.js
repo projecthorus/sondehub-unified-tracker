@@ -86,7 +86,7 @@ var wvar = {
     graph: true,
     graph_exapnded: false,
     focus: "",
-    mode: (is_mobile) ? modeDefaultMobile : modeDefault,
+    mode: getDefaultTimePeriod(),
     zoom: true,
     query: "",
     nyan: false,
