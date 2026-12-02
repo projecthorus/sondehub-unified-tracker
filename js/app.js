@@ -15,6 +15,42 @@ else if (isAmateur()) {
     searchbox.setAttribute("placeholder", "Callsign");
 }
 
+// Hide Elements
+function hideElement(element) {
+    element.style.display = 'none';
+}
+
+function hideQuerySelectorAll(queryString) {
+    document.querySelectorAll(queryString).forEach((element) => hideElement(element));
+}
+
+function hideQuerySelector(queryString) {
+    hideElement(document.querySelector(queryString));
+}
+
+function hideElementById(queryString) {
+    hideElement(document.getElementById(queryString));
+}
+
+
+// Unhide Elements
+function unhideElement(element) {
+    element.style.display = "unset";
+}
+
+function unhideQuerySelectorAll(queryString) {
+    document.querySelectorAll(queryString).forEach((element) => unhideElement(element));
+}
+
+function unhideQuerySelector(queryString) {
+    unhideElement(document.querySelector(queryString));
+}
+
+function unhideElementById(queryString) {
+    unhideElement(document.getElementById(queryString));
+}
+
+
 function lhash_update(history_step) {
     history_step = !!history_step;
 
@@ -383,7 +419,7 @@ function positionUpdateError(error) {
     switch(error.code)
     {
         case error.PERMISSION_DENIED:
-            $('#sw_chasecar').removeClass('on').addClass('off'); // Professional only
+            $('#sw_chasecar').removeClass('on').addClass('off');
             break;
         default:
         break;
