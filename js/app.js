@@ -7,6 +7,8 @@ var is_mobile = false;
 var history_supported = (typeof history !== 'undefined');
 
 const searchbox = document.querySelector("header .search input[type='text']");
+const callsignbox = document.getElementById('cc_callsign');
+const chasecarToggle = document.getElementById("sw_chasecar");
 
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
@@ -418,7 +420,8 @@ function positionUpdateError(error) {
     switch(error.code)
     {
         case error.PERMISSION_DENIED:
-            $('#sw_chasecar').removeClass('on').addClass('off');
+            chasecarToggle.classList.remove('on');
+            chasecarToggle.classList.add('off');
             break;
         default:
         break;
@@ -742,27 +745,28 @@ $(window).ready(function() {
     });
 
     // toggle functionality for switch button
-    $("#sw_chasecar").click(function() {
-        var e = $(this);
-        var field = $('#cc_callsign');
-
+    chasecarToggle.addEventListener("click", function() {
         // turning the switch off
-        if(e.hasClass('on')) {
-            field.removeAttr('disabled');
-            e.removeClass('on').addClass('off');
+        if(chasecarToggle.classList.contains('on')) {
+            callsignbox.disabled = false;
+            chasecarToggle.classList.remove('on');
+            chasecarToggle.classList.add('off');
 
             CHASE_enabled = null;
             //CHASE_enabled = false;
 
             // blue man reappers :)
-            if(currentPosition && currentPosition.marker) map.addLayer(currentPosition.marker);
+            if(currentPosition && currentPosition.marker) {
+                map.addLayer(currentPosition.marker);
+            }
         // turning the switch on
         } else {
             if(callsign == null || callsign.length < 3) { alert('Please enter a valid callsign, at least 3 characters'); return; }
             if(!callsign.match(/^[a-zA-Z0-9\_\-]+$/)) { alert('Invalid characters in callsign (use only a-z,0-9,-,_)'); return; }
 
-            field.attr('disabled','disabled');
-            e.removeClass('off').addClass('on');
+            callsignbox.disabled = true;
+            chasecarToggle.classList.add('on');
+            chasecarToggle.classList.remove('off');
 
             // push listener doc to SondeHub
             // this gets a station on the map, under the car marker
@@ -787,15 +791,15 @@ $(window).ready(function() {
 
 // Chase Car
     // remember callsign as a cookie
-    $("#cc_callsign").on('change keyup', function() {
-        callsign = $(this).val().trim();
+    callsignbox.addEventListener("keyup", function() {
+        callsign = callsignbox.value.trim();
         offline.set('callsign', callsign); // put in localStorage
         CHASE_listenerSent = false;
     });
 
     // load value from localStorage
     callsign = offline.get('callsign');
-    $('#cc_callsign').val(callsign);
+    callsignbox.value = callsign;
 
     // settings page
 
