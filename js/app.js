@@ -52,6 +52,16 @@ function unhideElementById(queryString) {
     unhideElement(document.getElementById(queryString));
 }
 
+// Toggle On
+function switchOn(element) {
+    element.classList.add('on');
+    element.classList.remove('off');
+}
+// Toggle Off
+function switchOff(element) {
+    element.classList.remove('on');
+    element.classList.add('off');
+}
 
 function lhash_update(history_step) {
     history_step = !!history_step;
@@ -420,8 +430,7 @@ function positionUpdateError(error) {
     switch(error.code)
     {
         case error.PERMISSION_DENIED:
-            chasecarToggle.classList.remove('on');
-            chasecarToggle.classList.add('off');
+            switchOff(chasecarToggle);
             break;
         default:
         break;
@@ -749,8 +758,7 @@ $(window).ready(function() {
         // turning the switch off
         if(chasecarToggle.classList.contains('on')) {
             callsignbox.disabled = false;
-            chasecarToggle.classList.remove('on');
-            chasecarToggle.classList.add('off');
+            switchOff(chasecarToggle);
 
             CHASE_enabled = null;
             //CHASE_enabled = false;
@@ -765,8 +773,7 @@ $(window).ready(function() {
             if(!callsign.match(/^[a-zA-Z0-9\_\-]+$/)) { alert('Invalid characters in callsign (use only a-z,0-9,-,_)'); return; }
 
             callsignbox.disabled = true;
-            chasecarToggle.classList.add('on');
-            chasecarToggle.classList.remove('off');
+            switchOn(chasecarToggle);
 
             // push listener doc to SondeHub
             // this gets a station on the map, under the car marker
