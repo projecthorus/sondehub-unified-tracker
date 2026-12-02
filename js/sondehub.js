@@ -1839,9 +1839,9 @@ function formatDate(date,utc) {
 
     if(typeof utc != "undefined") {
         z = date.getTimezoneOffset() / -60;
-        return a+'-'+b+'-'+c+'&nbsp;'+e+':'+f+':'+g+"&nbsp;UTC"+((z<0)?"-":"+")+z;
+        return a+'-'+b+'-'+c+' '+e+':'+f+':'+g+" UTC"+((z<0)?"-":"+")+z;
     } else {
-        return a+'-'+b+'-'+c+'&nbsp;'+e+':'+f+':'+g;
+        return a+'-'+b+'-'+c+' '+e+':'+f+':'+g;
     }
 }
 
@@ -3028,7 +3028,7 @@ function mapInfoBox_handle_path_old(vehicle, id) { // Only in Professional
                     text_alt += " " + ((imp) ? 'ft':'m');
 
                     html += "<div><b>Altitude: </b><span class='old_path_alt'></span></div>";
-                    html += "<div><b>Time: </b><span class='old_path_time_short'></span></div>";
+                    html += "<div><b>Time (Viewer Local): </b><span class='old_path_time_short'></span></div>";
 
                     var value = vehicle.path_length;
 
@@ -3133,7 +3133,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
     text_alt += "&nbsp;" + ((imp) ? 'ft':'m');
 
     html += "<div><b>Altitude:&nbsp;</b><span class='new_path_alt'>"+text_alt+"</span></div>";
-    html += "<div><b>Time:&nbsp;</b><span class='new_path_time_short'><"+formatDate(stringToDateUTC(date))+"</span></div>";
+    html += "<div><b>Time (Viewer Local):&nbsp;</b><span class='new_path_time_short'><"+formatDate(stringToDateUTC(date))+"</span></div>";
 
     var value = vehicle.path_length;
 
@@ -5175,10 +5175,10 @@ function updateReceivers(r, single) {
                 }
 
                 var lastContactHeading = document.createElement("b")
-                lastContactHeading.textContent = "Last Contact: "
+                lastContactHeading.textContent = "Last Contact (Viewer Local): "
                 subSection.appendChild(lastContactHeading)
 
-                var lastContact = document.createTextNode(last.ts + "Z")
+                var lastContact = document.createTextNode(formatDate(stringToDateUTC(last.ts)))
                 subSection.appendChild(lastContact)
 
                 receiver_description_html.appendChild(subSection)
@@ -5271,7 +5271,7 @@ function updateRecoveryMarker(recovery) { // Only in Professional
     html += "<hr style='margin:5px 0px'>";
     html += "<div style='margin-bottom:5px;'><b><i class='icon-location'></i>&nbsp;</b>"+format_coordinates(recovery.lat, recovery.lon, recovery.serial)+"</div>";
 
-    html += "<div><b>Time:&nbsp;</b><span class='recovery_time'></span></div>";
+    html += "<div><b>Time (Viewer Local):&nbsp;</b><span class='recovery_time'></span></div>";
     html += "<div><b>Reported by:&nbsp;</b><span class='recovery_by'></span></div>";
     html += "<div><b>Notes:&nbsp;</b><span class='recovery_desc'></span></div>";
     html += "<div><b>Flight Path:&nbsp;</b><a href='#' class='recovery_path'></a></div>";

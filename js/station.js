@@ -196,14 +196,14 @@ function drawHistorical (data, station) {
         text_alt += "&nbsp;" + ((imp) ? 'ft':'m');
 
         html += "<div><b>Altitude:&nbsp;</b>"+text_alt+"</div>";
-        html += "<div><b>Time:&nbsp;</b>"+formatDate(stringToDateUTC(time))+"</div>";
+        html += "<div><b>Time (Viewer Local):&nbsp;</b>"+formatDate(stringToDateUTC(time))+"</div>";
         html += "<div><b>Sonde Type:&nbsp;</b><span class='landing_sonde_type'>Unknown</span></div>"
 
         html += "<hr style='margin:0px;margin-top:5px'>";
 
         html += "<div class='recovery_section' style='line-height:16px;position:relative;'>";
         html += "<div><b class='recovery_text'></b></div>";
-        html += "<div><b>Reported at:&nbsp;</b><span class='recovery_time'></span></div>";
+        html += "<div><b>Reported At (Viewer Local):&nbsp;</b><span class='recovery_time'></span></div>";
         html += "<div><b>Reported by:&nbsp;</b><span class='recovery_by'></span></div>";
         html += "<div><b>Notes:&nbsp;</b><span class='recovery_desc'></span></div>";
         html += "<hr style='margin:0px;margin-top:5px'>";
