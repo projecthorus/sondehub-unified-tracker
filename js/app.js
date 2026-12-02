@@ -9,6 +9,8 @@ var history_supported = (typeof history !== 'undefined');
 const searchbox = document.querySelector("header .search input[type='text']");
 const callsignbox = document.getElementById('cc_callsign');
 const chasecarToggle = document.getElementById("sw_chasecar");
+const timebox = document.getElementById('timebox');
+const lookanglesbox = document.getElementById('lookanglesbox');
 
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
@@ -61,6 +63,16 @@ function switchOn(element) {
 function switchOff(element) {
     element.classList.remove('on');
     element.classList.add('off');
+}
+
+function switchPresent(element){
+    element.classList.remove('past');
+    element.classList.add('present');
+}
+
+function switchPast(element){
+    element.classList.add('past');
+    element.classList.remove('present');
 }
 
 function lhash_update(history_step) {
@@ -528,7 +540,6 @@ var twoZeroPad = function(n) {
 
 // updates timebox
 var updateTimebox = function(date) {
-    var elm = $("#timebox");
     var a,b,c,d,e,f,g,z;
 
     a = date.getUTCFullYear();
@@ -538,7 +549,7 @@ var updateTimebox = function(date) {
     f = twoZeroPad(date.getUTCMinutes());
     g = twoZeroPad(date.getUTCSeconds());
 
-    elm.find(".current").text("UTC: "+a+'-'+b+'-'+c+' '+e+':'+f+':'+g);
+    timebox.querySelector(".current").innerText = "UTC: "+a+'-'+b+'-'+c+' '+e+':'+f+':'+g;
 
     a = date.getFullYear();
     b = twoZeroPad(date.getMonth()+1); // months 0-11
@@ -548,7 +559,7 @@ var updateTimebox = function(date) {
     g = twoZeroPad(date.getSeconds());
     z = date.getTimezoneOffset() / -60;
 
-    elm.find(".local").text("Local: "+a+'-'+b+'-'+c+' '+e+':'+f+':'+g+" "+((z<0)?"-":"+")+z);
+    timebox.querySelector(".local").innerText = "Local: "+a+'-'+b+'-'+c+' '+e+':'+f+':'+g+" "+((z<0)?"-":"+")+z;
 };
 
 var format_time_friendly = function(start, end) {
@@ -591,20 +602,18 @@ var format_coordinates = function(lat, lon, name) {
 // runs every second
 var updateTime = function(date) {
     // update timebox
-    var elm = $("#timebox.present");
-    if(elm.length > 0) updateTimebox(date);
+    if (timebox) updateTimebox(date);
 
     // update friendly delta time fields
-    elm = $(".friendly-dtime");
+    elm = document.querySelectorAll(".friendly-dtime");
     if(elm.length > 0) {
         var now = new Date().getTime();
 
-        elm.each(function(k,v) {
-            var e = $(v);
-            if(e.attr('data-timestamp') === undefined) return;
-            var ts = e.attr('data-timestamp');
+        elm.forEach((e) => {
+            var ts = e.getAttribute('data-timestamp');
+            if (ts === null) return;
             var str = format_time_friendly(ts, now);
-            if(str) e.text(str + ' ago');
+            if(str) e.innerText = str + ' ago';
         });
     }
 };
@@ -836,137 +845,140 @@ $(window).ready(function() {
         '#sw_layers_launches',
     ];
 
-    // applies functionality when switches are toggled
-    $(opts.join(',')).click(function() {
-        var e = $(this);
-        var name = e.attr('id').replace('sw', 'opt');
-        var on;
+        // applies functionality when switches are toggled
+    document.querySelectorAll(opts.join(',')).forEach((e) => {
+        e.addEventListener("click", () => {
+            var name = e.id.replace('sw', 'opt');
+            var on;
 
-        if(e.hasClass('on')) {
-            e.removeClass('on').addClass('off');
-            on = 0;
-        } else {
-            e.removeClass('off').addClass('on');
-            on = 1;
-        }
+            if(e.classList.contains('on')) {
+                switchOff(e);
+                on = 0;
+            } else {
+                switchOn(e);
+                on = 1;
+            }
 
-        // remember choice
-        offline.set(name, on);
+            // remember choice
+            offline.set(name, on);
 
-        // execute functionality
-        switch(name) {
-            case "opt_hilight_vehicle":
-                if(on) focusVehicle(follow_vehicle);
-                else focusVehicle(null, true);
-                break;
-            case "opt_imperial": // Professional Only
-                if (map_scale){
-                    map_scale.remove()
-                }
-                // we need to remove and add the zoom controls so they  end up in the same position
-                zoom_controls.remove()
-                if (on) {
-                    map_scale = L.control.scale({position:'bottomright', imperial:true, metric:false}).addTo(map);
-                } else {
-                    map_scale = L.control.scale({position:'bottomright', imperial:false}).addTo(map);
-                }
-                zoom_controls.addTo(map);
-            case "opt_haxis_hours":
-                refreshUI();
-                break;
-            case "opt_daylight":
-                if(on) { 
-                    nite.addTo(map);
-                    startNiteUpdate(); // Amatuer
-                    // Professional
-                    // niteupdate = setInterval(function() {
-                    //     nite.setTime();
-                    // }, 60000); // Every minute
-                } else { 
-                    nite.remove();
-                    stopNiteUpdate(); // Amateur
-                    // clearInterval(nite); // Professional
-                }
-                break;
-            case "opt_hide_receivers":
-                if(on) {
-                    updateReceivers([],single=false);
-                    receiversHidden = true;
-                }
-                else {
-                    receiversHidden = false;
-                    refreshReceivers();
-                }
-                break;
-            case "opt_hide_recoveries": // Recoveries only used in Professional
-                    if(on) {
-                        updateRecoveries([]);
+            // execute functionality
+            switch(name) {
+                case "opt_hilight_vehicle":
+                    if(on) focusVehicle(follow_vehicle);
+                    else focusVehicle(null, true);
+                    break;
+                case "opt_imperial": // Professional Only
+                    if (map_scale){
+                        map_scale.remove()
                     }
-                    else {
-                        refreshRecoveries();
+                    // we need to remove and add the zoom controls so they  end up in the same position
+                    zoom_controls.remove()
+                    if (on) {
+                        map_scale = L.control.scale({position:'bottomright', imperial:true, metric:false}).addTo(map);
+                    } else {
+                        map_scale = L.control.scale({position:'bottomright', imperial:false}).addTo(map);
+                    }
+                    zoom_controls.addTo(map);
+                case "opt_haxis_hours":
+                    refreshUI();
+                    break;
+                case "opt_daylight":
+                    if(on) { 
+                        nite.addTo(map);
+                        startNiteUpdate(); // Amatuer
+                        // Professional
+                        // niteupdate = setInterval(function() {
+                        //     nite.setTime();
+                        // }, 60000); // Every minute
+                    } else { 
+                        nite.remove();
+                        stopNiteUpdate(); // Amateur
+                        // clearInterval(nite); // Professional
                     }
                     break;
-            case "opt_hide_chase":
-                if(on) {
-                    chaseCarsHidden = true;
-                    deleteChase();
-                } else {
-                    chaseCarsHidden = false;
-                    refreshNewReceivers(true);
-                }
-                break;
-            case "opt_hide_timebox":
-                var elm = $("#timebox");
-                if(on) {
-                    elm.removeClass('past').removeClass('present').hide();
-                    $('#lookanglesbox').css({top:'7px'});
-                } else {
-                    elm.addClass('present').show();
-                    $('#lookanglesbox').css({top:'40px'});
-                }
-                break;
-            case "opt_hide_horizon":
-                if(on) {
-                    showHorizonRings();
-                }
-                else {
-                    hideHorizonRings();
-                }
-                break;
-            case "opt_hide_titles":
-                if(on) {
-                    hideTitles();
-                }
-                else {
-                    showTitles();
-                }
-                break;
-            case "opt_layers_aprs":
-                if(on) map.overlayMapTypes.setAt("1", overlayAPRS);
-                else map.overlayMapTypes.setAt("1", null);
-                break;
-            case "opt_selective_sidebar":
-                sidebar_update();
-                break;
-            case "opt_layers_launches": // Only used in Professional
-                if(on) {
-                    map.removeLayer(launches);
-                } else {
-                    map.addLayer(launches);
-                }
-                break;
-            case "opt_show_aprs": // Only used in Amateur
-                clean_refresh(wvar.mode, true, false);
-                break;
-            case "opt_show_testing": // Only used in Amateur
-                clean_refresh(wvar.mode, true, false);
-                break;
-            case "opt_interpolate":
-                if(on) { graph_gap_size = graph_gap_size_max; }
-                else { graph_gap_size = graph_gap_size_default; }
-                clean_refresh(wvar.mode, true, false);
-                break;
-        }
+                case "opt_hide_receivers":
+                    if(on) {
+                        updateReceivers([],single=false);
+                        receiversHidden = true;
+                    }
+                    else {
+                        receiversHidden = false;
+                        refreshReceivers();
+                    }
+                    break;
+                case "opt_hide_recoveries": // Recoveries only used in Professional
+                        if(on) {
+                            updateRecoveries([]);
+                        }
+                        else {
+                            refreshRecoveries();
+                        }
+                        break;
+                case "opt_hide_chase":
+                    if(on) {
+                        chaseCarsHidden = true;
+                        deleteChase();
+                    } else {
+                        chaseCarsHidden = false;
+                        refreshNewReceivers(true);
+                    }
+                    break;
+                case "opt_hide_timebox":
+                    if(on) {
+                        timebox.classList.remove('past');
+                        timebox.classList.remove('present');
+                        hideElement(timebox);
+                        lookanglesbox.style.top = '7px';
+                    } else {
+                        timebox.classList.add('present');
+                        unhideElement(timebox);
+                        lookanglesbox.style.top = '40px';
+                    }
+                    break;
+                case "opt_hide_horizon":
+                    if(on) {
+                        showHorizonRings();
+                    }
+                    else {
+                        hideHorizonRings();
+                    }
+                    break;
+                case "opt_hide_titles":
+                    if(on) {
+                        hideTitles();
+                    }
+                    else {
+                        showTitles();
+                    }
+                    break;
+                case "opt_layers_aprs":
+                    if(on) map.overlayMapTypes.setAt("1", overlayAPRS);
+                    else map.overlayMapTypes.setAt("1", null);
+                    break;
+                case "opt_selective_sidebar":
+                    sidebar_update();
+                    break;
+                case "opt_layers_launches": // Only used in Professional
+                    if(on) {
+                        map.removeLayer(launches);
+                    } else {
+                        map.addLayer(launches);
+                    }
+                    break;
+                case "opt_show_aprs": // Only used in Amateur
+                    clean_refresh(wvar.mode, true, false);
+                    break;
+                case "opt_show_testing": // Only used in Amateur
+                    clean_refresh(wvar.mode, true, false);
+                    break;
+                case "opt_interpolate":
+                    if(on) { graph_gap_size = graph_gap_size_max; }
+                    else { graph_gap_size = graph_gap_size_default; }
+                    clean_refresh(wvar.mode, true, false);
+                    break;
+            }
+        });
     });
 
     // set the switch, based on the remembered choice

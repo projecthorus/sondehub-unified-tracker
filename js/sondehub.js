@@ -4086,7 +4086,7 @@ function updateGraph(vcallsign, reset_selection) {
         if(polyMarker) map.removeLayer(polyMarker);
         plot_crosshair_locked = false;
 
-        $("#timebox").removeClass('past').addClass('present');
+        switchPresent(timebox);
         updateTimebox(new Date());
     }
 
