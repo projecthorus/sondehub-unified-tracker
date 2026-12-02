@@ -191,7 +191,7 @@ function validateTimePeriod(text) {
     if (isTimePeriodSelectionValid(text)) {
         return text.toLowerCase().replace(/_/g, ' ');
     }
-    return getDefaultTimePeriod;
+    return getDefaultTimePeriod();
 }
 
 function getDefaultTimePeriod() {
