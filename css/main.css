@@ -720,6 +720,11 @@ header .search form input[type='submit'] {
     text-shadow: -1px 0 white, 0 1px white, 1px 0 white, 0 -1px white;
 }
 
+.leaflet-popup-content { /* hack to unset the width leaflet appends to the element*/
+  width: fit-content !important;
+  text-wrap: nowrap;
+}
+
 .gold {
     filter: drop-shadow(1px 0px 0 gold) drop-shadow(0px 1px 0 gold) drop-shadow(-1px -0px 0 gold) drop-shadow(-0px -1px 0 gold);
 }
