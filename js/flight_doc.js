@@ -21,15 +21,17 @@ AWS.config.credentials = new AWS.CognitoIdentityCredentials({
     }
 });
 
-AWS.config.credentials.get(function(){
-    // if this passes we update the login page to say logged in
-    if (AWS.config.credentials.accessKeyId != undefined){
-        document.getElementById("login_url").innerText = "Logout"
-        document.getElementById("login_url").href="javascript:logout()"
-        document.getElementById("update-flightdocs").style.display = "block"
-        document.getElementById("prediction_settings_message").innerText = "Use this form to configure predictions for your launch. Please only use this for your own launches. Callsigns must match your payload callsigns exactly (case sensitive)."
-    }
-});
+if (isAmateur()) {
+    AWS.config.credentials.get(function(){
+        // if this passes we update the login page to say logged in
+        if (AWS.config.credentials.accessKeyId != undefined){
+            document.getElementById("login_url").innerText = "Logout"
+            document.getElementById("login_url").href="javascript:logout()"
+            document.getElementById("update-flightdocs").style.display = "block"
+            document.getElementById("prediction_settings_message").innerText = "Use this form to configure predictions for your launch. Please only use this for your own launches. Callsigns must match your payload callsigns exactly (case sensitive)."
+        }
+    });
+}
 function query_flight_doc(){
     var payload_callsign = document.getElementById("flight_doc_payload_callsign").value
     fetch("https://api.v2.sondehub.org/amateur/flightdoc/"+payload_callsign).then(
