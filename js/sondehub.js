@@ -98,8 +98,8 @@ var manual_pan = false;
 var car_index = 0;
 var car_colors = ["#a6cee3", "#1f78b4", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6"];
 var balloon_index = 0; // Amateur 
-var balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
-
+const default_balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
+var balloon_colors = default_balloon_colors;
 var nyan_color_index = 0;
 var nyan_colors = ['nyan', 'nyan-coin', 'nyan-mon', 'nyan-pirate', 'nyan-cool', 'nyan-tothemax', 'nyan-pumpkin', 'nyan-afro', 'nyan-coin', 'nyan-mummy'];
 var rainbow = ["#ff0000", "#fc9a00", "#f6ff00", "#38ff01", "#009aff","#0000ff"];
@@ -426,14 +426,13 @@ var ls_receivers = false;
 var ls_pred = false;
 
 // Professional Start
-    // AWS S3
-    AWS.config.region = 'us-east-1';
-    
-    var s3 = new AWS.S3({
-        params: {Bucket: 'history'},
-        endpoint: 'https://sondehub.org'
-    });
-    // Professional End
+// AWS S3
+AWS.config.region = 'us-east-1';
+var s3 = new AWS.S3({
+    params: {Bucket: 'history'},
+    endpoint: 'https://sondehub.org'
+});
+// Professional End
 
 var tempLaunchData = {};
 
@@ -1214,11 +1213,6 @@ function load() {
               $("#lookanglesbox .nofollow").fadeIn(500, "easeOut");
           }
         });
-        // Only in Amateur
-        // if there is enough screen space open aboutbox on startup
-        if (!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
-            $('.nav li[function=about]').click();
-        }
 
     }, 500);
 }
@@ -3464,15 +3458,17 @@ function addPosition(position) {
                 colorHash += vcallsign.charCodeAt(i);
             }
 
-            if (wvar.indexColouring) {
-                color_index = balloon_index++ % balloon_colors.length; // Amateur
-            }
-            else if (wvar.nena) {
+            if (wvar.nena) {
                 // All the balloon are red.
                 balloon_colors = ["#ff0000"]
                 color_index = 0;
             }
+            else if (wvar.indexColouring) {
+                balloon_colors = default_balloon_colors;
+                color_index = balloon_index++ % balloon_colors.length; // Amateur
+            }
             else {
+                balloon_colors = default_balloon_colors;
                 color_index = colorHash % balloon_colors.length; // Professional
             }
 
