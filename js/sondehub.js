@@ -4985,7 +4985,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#CD7F32",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze receiverInfoBox" }).setContent(receiver.description);
         } else if (pledges[receiver.name].icon == "silver") {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -4993,7 +4993,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#C0C0C0",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver receiverInfoBox" }).setContent(receiver.description);
         } else {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -5001,7 +5001,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#FFD700",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold receiverInfoBox" }).setContent(receiver.description);
         };
     } else {
         receiver.marker = new L.CircleMarker(latlng, {
@@ -5010,7 +5010,7 @@ function updateReceiverMarker(receiver) {
             fillOpacity: 0.6,
             color: "#008000",
         });
-        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false }).setContent(receiver.description);
+        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "receiverInfoBox"}).setContent(receiver.description);
     }
     
     receiver.marker.bindPopup(receiver.infobox);
