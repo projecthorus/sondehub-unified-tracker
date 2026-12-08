@@ -39,7 +39,7 @@ function hideElementById(queryString) {
 
 // Unhide Elements
 function unhideElement(element) {
-    element.style.display = "unset";
+    element.style.display = '';
 }
 
 function unhideQuerySelectorAll(queryString) {
@@ -324,9 +324,7 @@ function trackerInit() {
 
         return;
     }
-    
-    lhash_update(true); // Professional Only
-
+    lhash_update(true);
 }
 
 // load the app after a 3s timeout
