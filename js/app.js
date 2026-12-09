@@ -593,20 +593,21 @@ $(window).ready(function() {
     // resize elements if needed
     checkSize();
 
+    var telemetry_graph = document.getElementById('telemetry_graph');
+
     var graphOpen = function() {
         var mapE = document.getElementById("map");
-        var graphE = document.getElementById("telemetry_graph");
         var h = mapE.offsetHeight;
 
         if (e.classList.contains("active")) {
             removeActive(e);
-            h += graphE.offsetHeight;
+            h += telemetry_graph.offsetHeight;
 
             plot_open = false;
         }
         else {
             addActive(e);
-            h -= graphE.offsetHeight;
+            h -= telemetry_graph.offsetHeight;
 
             plot_open = true;
         }
@@ -627,7 +628,7 @@ $(window).ready(function() {
         }
     }
 
-    e = document.querySelector('#telemetry_graph .graph_label');
+    e = telemetry_graph.querySelector('.graph_label');
     e.addEventListener("click", () => graphOpen());
 
     // expand graph on startup, if nessary
@@ -635,21 +636,14 @@ $(window).ready(function() {
         graphOpen();
     }
 
-
     // reset nite-overlay and timebox when mouse goes out of the graph box
-    $("#telemetry_graph").on('mouseout','.holder', function() {
-        if(plot_crosshair_locked) return;
-
+    telemetry_graph.querySelector('.holder').addEventListener('mouseout', () => {
+        if(plot_crosshair_locked) { 
+            return;
+        }
         updateGraph(null, true);
     });
 
-    // hand cursor for dragging the vehicle list
-    $("#main").on("mousedown", ".row", function () {
-        $("#main").addClass("drag");
-    });
-    $("body").on("mouseup", function () {
-        $("#main").removeClass("drag");
-    });
 
     // menu interface options
     document.querySelectorAll('.nav li').forEach((li) => {
