@@ -22,12 +22,12 @@ if (isAmateur()) {
 }
 
 // Amateur Only
-    // Grafana dashboard for slower update-rate payloads (APRS)
-    var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
-    // Grafana dashboard for WSPR flight
-    var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
-    // Grafana dashboard for Wenet payloads
-    var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
+// Grafana dashboard for slower update-rate payloads (APRS)
+var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
+// Grafana dashboard for WSPR flight
+var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
+// Grafana dashboard for Wenet payloads
+var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
 // Amateur Only End 
 
 var livedata = "wss://ws-reader.v2.sondehub.org/";

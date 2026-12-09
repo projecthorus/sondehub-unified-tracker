@@ -413,13 +413,6 @@ function positionUpdateError(error) {
 }
 
 var positionUpdateHandle = function(position) {
-    if(CHASE_enabled && !CHASE_listenerSent) {
-        if(offline.get('opt_station')) {
-            ChaseCar.putListenerInfo(callsign);
-            CHASE_listenerSent = true;
-        }
-    }
-
     var lat = position.coords.latitude;
     var lon = position.coords.longitude;
     var alt = (position.coords.altitude) ? position.coords.altitude : 0;
@@ -747,15 +740,6 @@ $(window).ready(function() {
             callsignbox.disabled = true;
             switchOn(chasecarToggle);
 
-            // push listener doc to SondeHub
-            // this gets a station on the map, under the car marker
-            // im still not sure its nessesary
-            if(!CHASE_listenerSent) {
-                if(offline.get('opt_station')) {
-                    ChaseCar.putListenerInfo(callsign);
-                    CHASE_listenerSent = true;
-                }
-            }
             // if already have a position push it to SondeHub
             if(GPS_ts) {
                 ChaseCar.updatePosition(callsign, { coords: { latitude: GPS_lat, longitude: GPS_lon, altitude: GPS_alt, speed: GPS_speed }});
@@ -783,35 +767,32 @@ $(window).ready(function() {
     // settings page
 
     // list of all switches
-    var opts = [
-        "#sw_layers_aprs",
-        "#sw_offline",
-        "#sw_station",
-        "#sw_imperial",
-        "#sw_haxis_hours",
-        "#sw_daylight",
-        "#sw_hide_receivers",
-        "#sw_hide_chase",
-        "#sw_hide_timebox",
-        "#sw_hilight_vehicle",
-        '#sw_hide_titles',
-        '#sw_selective_sidebar',
-        "#sw_nowelcome",
-        "#sw_interpolate",
+    const settingOpts = {
+        "imperial": document.getElementById("sw_imperial"),
+        "haxis_hours": document.getElementById("sw_haxis_hours"),
+        "daylight": document.getElementById("sw_daylight"),
+        "hide_receivers": document.getElementById("sw_hide_receivers"),
+        "hide_chase": document.getElementById("sw_hide_chase"),
+        "hide_timebox": document.getElementById("sw_hide_timebox"),
+        "hilight_vehicle": document.getElementById("sw_hilight_vehicle"),
+        "hide_titles": document.getElementById("sw_hide_titles"),
+        "selective_sidebar": document.getElementById("sw_selective_sidebar"),
+        "nowelcome": document.getElementById("sw_nowelcome"),
+        "interpolate": document.getElementById("sw_interpolate"),
+        "hide_horizon": document.getElementById("sw_hide_horizon"),
         // Amateur Only Options
-        '#sw_hide_horizon',
-        '#sw_show_aprs',
-        '#sw_show_testing',
-        "#sw_float_wide",
+        "show_aprs": document.getElementById("sw_show_aprs"),
+        "show_testing": document.getElementById("sw_show_testing"),
+        "float_wide": document.getElementById("sw_float_wide"),
         // Professional Only Options
-        "#sw_hide_recoveries",
-        '#sw_layers_launches',
-    ];
-
-        // applies functionality when switches are toggled
-    document.querySelectorAll(opts.join(',')).forEach((e) => {
+        "hide_recoveries": document.getElementById("sw_hide_recoveries"),
+        "layers_launches": document.getElementById("sw_layers_launches"),
+    }
+    // Looping through all the settings objects
+    Object.entries(settingOpts).forEach(([name, e]) => {
+        var opt_name = "opt_" + name;
+        // Add Listener when switches are toggled
         e.addEventListener("click", () => {
-            var name = e.id.replace('sw', 'opt');
             var on;
 
             if(e.classList.contains('on')) {
@@ -823,10 +804,10 @@ $(window).ready(function() {
             }
 
             // remember choice
-            offline.set(name, on);
+            offline.set(opt_name, on);
 
             // execute functionality
-            switch(name) {
+            switch(opt_name) {
                 case "opt_hilight_vehicle":
                     if(on) focusVehicle(follow_vehicle);
                     else focusVehicle(null, true);
@@ -915,10 +896,6 @@ $(window).ready(function() {
                         showTitles();
                     }
                     break;
-                case "opt_layers_aprs":
-                    if(on) map.overlayMapTypes.setAt("1", overlayAPRS);
-                    else map.overlayMapTypes.setAt("1", null);
-                    break;
                 case "opt_selective_sidebar":
                     sidebar_update();
                     break;
@@ -942,15 +919,12 @@ $(window).ready(function() {
                     break;
             }
         });
+
+        // Set state based on session storage
+        if (offline.get(opt_name)) { 
+            switchOn(e);
+        }
     });
-
-    // set the switch, based on the remembered choice
-    for(var k in opts) {
-        var switch_id = opts[k];
-        var opt_name = switch_id.replace("#sw_", "opt_");
-
-        if(offline.get(opt_name)) $(switch_id).removeClass('off').addClass('on');
-    }
 
     // We are able to get GPS position on idevices, if the user allows
     // The position is displayed in top right corner of the screen
