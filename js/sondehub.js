@@ -4326,29 +4326,31 @@ var ajax_inprogress_single_new = false;
 var ajax_positions_first_update_complete = false; // Amateur
 
 function refresh() {
-  if(ajax_inprogress) {
-    clearTimeout(periodical);
-    periodical = setTimeout(refresh, 2000);
-    return;
-  }
-
-  ajax_inprogress = true;
-
-  $("#stText").text("loading |");
-
-  var mode = wvar.mode;
-
-  if (wvar.query) {
-    var data_str = "duration=" + mode + "&payload_callsign=" + encodeURIComponent(wvar.query); // Amateur
-   
-    if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
-        var data_str = "duration=3d&serial=" + encodeURIComponent(wvar.query);
+    if(ajax_inprogress) {
+        clearTimeout(periodical);
+        periodical = setTimeout(refresh, 2000);
+        return;
     }
-    setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
-  } else {
+
+    ajax_inprogress = true;
+
+    $("#stText").text("loading |");
+
+    var mode = wvar.mode;
     var data_str = "duration=" + mode;
-    setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
-  }
+
+    if (wvar.query) {
+        if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
+            data_str += "&serial=" + wvar.query;
+        }
+        else {
+            data_str += "&payload_callsign=" + wvar.query;
+            setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
+        }
+    }
+    else {
+        setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
+    }
 
   ajax_positions = $.ajax({
     type: "GET",
