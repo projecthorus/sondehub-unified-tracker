@@ -13,7 +13,7 @@ const chasecarToggle = document.getElementById("sw_chasecar");
 const timebox = document.getElementById('timebox');
 const lookanglesbox = document.getElementById('lookanglesbox');
 
-var stText, updatedText, stTimer; // assigned value when created in sondehub.js > load()
+var stText, updatedText, stTimer, modulationFilterElement; // assigned value when created in sondehub.js > load()
 
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
@@ -129,8 +129,8 @@ function lhash_update(history_step) {
         hash += "&box="+wvar.box;
     }
     // Amateur Only
-    if (document.getElementById("modulationfilter").value != "all"){
-        hash += "&mo=" + document.getElementById("modulationfilter").value;
+    if (modulationFilterElement && modulationFilterElement.value != "all"){
+        hash += "&mo=" + modulationFilterElement.value;
     }
 
     hash = encodeURI(hash);
@@ -245,10 +245,9 @@ function load_hash(no_refresh) {
                 break;
             // Modulation Filter (Amateur Only)
             case "mo":
-                modulationFilterElement = document.getElementById("modulationfilter")
                 // load_hash gets called a number of times, including in "callBack", so I can skip setting the modulation filter element if it's null
                 if (modulationFilterElement !== null) {
-                    document.getElementById("modulationfilter").value = v;
+                    modulationFilterElement.value = v;
                     sidebar_update();
                 }
                 break;

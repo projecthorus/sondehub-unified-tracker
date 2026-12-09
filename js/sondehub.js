@@ -1220,6 +1220,7 @@ function load() {
     stTimer = document.getElementById("stTimer");
     updatedText = document.getElementById("updatedText");
     stText = document.getElementById('stText');
+    modulationFilterElement = document.getElementById("modulationFilter");
 }
 
 // Amateur Only Mode, for time periods > month
@@ -1323,7 +1324,7 @@ function panTo(vcallsign) {
 
 // modulation Filter Amateur
 function isVehicleFiltered(serial){
-    if ( document.getElementById("modulationfilter") && document.getElementById("modulationfilter").value && document.getElementById("modulationfilter").value != "all"){
+    if ( modulationFilterElement && modulationFilterElement.value && modulationFilterElement.value != "all"){
         if (vehicles[serial]['vehicle_type'] != 'balloon'){
             return false
         } else {
@@ -1331,7 +1332,7 @@ function isVehicleFiltered(serial){
                 vehicles[serial]['curr_position'] && 
                 vehicles[serial]['curr_position']['data'] &&
                 vehicles[serial]['curr_position']['data']['modulation'] &&
-                vehicles[serial]['curr_position']['data']['modulation'].includes(document.getElementById("modulationfilter").value)) {
+                vehicles[serial]['curr_position']['data']['modulation'].includes(modulationFilterElement.value)) {
                 return false
             } else {
                 return true
