@@ -981,13 +981,14 @@ $(window).ready(function() {
     ];
 
     // generate the list of switches for each overlay
-    var elm = $("#weatherbox .slimContainer");
+    weatherBox = document.getElementById("weatherbox");
+    weatherBoxContent = weatherBox.getElementsByClassName("slimContainer")[0];
     var j;
     for(j in overlayList) {
         var region = overlayList[j][0];
         var switches = overlayList[j][1];
 
-        elm.append("<h4>"+region+"</h4><hr>");
+        weatherBoxContent.insertAdjacentHTML("beforeend", "<h4>"+region+"</h4><hr>");
 
         var i;
         for(i in switches) {
@@ -1002,55 +1003,58 @@ $(window).ready(function() {
                      '</div>' +
                      '</div>';
 
-            elm.append(html);
+            weatherBoxContent.insertAdjacentHTML("beforeend", html);
         }
     }
 
     var weatherLayer;
 
     // the magic that makes the switches do things
-    elm.find(".switch").click(function() {
-        var e = $(this);
-        var name = e.attr('id').replace('sw', 'opt');
-        var id = name.replace("opt_weather_","");
-        var on;
+    var switches = weatherBoxContent.querySelectorAll(".switch");
+    switches.forEach((e) => {
+        e.addEventListener("click", () => {
+            var name = e.id.replace('sw', 'opt');
+            var id = name.replace("opt_weather_","");
+            var on;
 
-        try {
-            map.removeLayer(weatherLayer);
-        } catch (err) {};
+            try {
+                map.removeLayer(weatherLayer);
+            } catch (err) {};
 
-        try {
-            map.removeLayer(RainRadar);
-        } catch (err) {};
+            try {
+                map.removeLayer(RainRadar);
+            } catch (err) {};
 
-        try {
-            map.removeLayer(RainRadarCoverage);
-        } catch (err) {};
+            try {
+                map.removeLayer(RainRadarCoverage);
+            } catch (err) {};
 
 
-        if(e.hasClass('on')) {
-            e.removeClass('on').addClass('off');
-            on = 0;
-        } else {
-            // only one overlay at a time
-            $("#weatherbox .switch").removeClass('on').addClass('off');
-            e.removeClass('off').addClass('on');
-            on = 1;
-        }
-
-        if(on) {
-            if (id == "rainviewer") {
-                RainRadar.addTo(map);
-            } else if (id == "rainviewer-coverage") {
-                RainRadarCoverage.addTo(map);
+            if(e.classList.contains('on')) {
+                switchOff(e);
+                on = 0;
             } else {
-                weatherLayer = L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/' + id + '/{z}/{x}/{y}.png?' + (new Date()).getTime(), {
-                    opacity: 0.6,
-                    attribution: '&copy; <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>'
-                }).addTo(map);
+                switches.forEach((e) => {
+                    switchOff(e);
+                });
+                switchOn(e);
+                on = 1;
             }
-        }
-   });
+
+            if (on) {
+                if (id == "rainviewer") {
+                    RainRadar.addTo(map);
+                } else if (id == "rainviewer-coverage") {
+                    RainRadarCoverage.addTo(map);
+                } else {
+                    weatherLayer = L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/' + id + '/{z}/{x}/{y}.png?' + (new Date()).getTime(), {
+                        opacity: 0.6,
+                        attribution: '&copy; <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>'
+                    }).addTo(map);
+                }
+            }
+        });
+    });
 
    searchForm.addEventListener("submit", () => {
         // Combined both
