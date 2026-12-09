@@ -12,6 +12,7 @@ const callsignbox = document.getElementById('cc_callsign');
 const chasecarToggle = document.getElementById("sw_chasecar");
 const timebox = document.getElementById('timebox');
 const lookanglesbox = document.getElementById('lookanglesbox');
+const mainDiv = document.getElementById("main");
 
 var stText, updatedText, stTimer, modulationFilterElement; // assigned value when created in sondehub.js > load()
 
@@ -69,11 +70,19 @@ function switchOff(element) {
 }
 
 // Active
-function addActive(element) {
+function addActiveElement(element) {
     element.classList.add('active');
 }
-function removeActive(element) {
+
+function addActiveQuerySelector(queryString) {
+    addActiveElement(document.querySelector(queryString));
+}
+function removeActiveElement(element) {
     element.classList.remove('active');
+}
+
+function removeActiveAll() {
+    document.querySelectorAll(".row.active").forEach((element) => removeActiveElement(element));
 }
 
 function switchPresent(element){
@@ -292,8 +301,8 @@ function load_hash(no_refresh) {
                 clean_refresh(wvar.mode, true);
             }
             else if(refocus) {
-                $(".row.active").removeClass('active');
-                $(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
+                removeActiveAll();
+                addActiveQuerySelector(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
                 followVehicle(wvar.focus, manual_pan, true);
             }
         }
@@ -315,13 +324,14 @@ function trackerInit() {
         map.setView(coords, zoomLevel, {animate: false});
     }
 
-    $('#loading').hide(); // welcome screen
-    $('header,#main').show(); // interface elements
+    hideElementById("loading");
+    unhideQuerySelector('header');
+    unhideElement(mainDiv);
     checkSize();
 
     // if we there is enough screen space open aboutbox on startup
     if(!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900 && !wvar.box) {
-        $('.nav li[function=about]').click(); 
+       boxOnClick("about");
     }
 
     if(is_mobile || wvar.enabled) $(".nav .wvar").hide();
@@ -600,13 +610,13 @@ window.onload = function() {
         var h = mapE.offsetHeight;
 
         if (e.classList.contains("active")) {
-            removeActive(e);
+            removeActiveElement(e);
             h += telemetry_graph.offsetHeight;
 
             plot_open = false;
         }
         else {
-            addActive(e);
+            addActiveElement(e);
             h -= telemetry_graph.offsetHeight;
 
             plot_open = true;
@@ -649,23 +659,7 @@ window.onload = function() {
     document.querySelectorAll('.nav li').forEach((li) => {
         li.addEventListener("click", () => {
             var name = li.getAttribute('function');
-
-            // makes the menu buttons act like a switch
-            var box = document.getElementById(name+"box");
-            if (box.checkVisibility()){
-                hideElement(box);
-                wvar.box = null;
-            }
-            else {
-                hideQuerySelectorAll('.flatpage');
-                unhideElement(box);
-                box.scrollTo(top);
-                wvar.box = box.id;
-            }
-
-            lhash_update(true);
-        
-            checkSize();
+            boxOnClick(name);
         });
     });
 
@@ -897,10 +891,7 @@ window.onload = function() {
                     // disable following of vehicles
                     stopFollow();
                     
-                    // open map
-                    hideQuerySelectorAll('.flatpage');
-                    wvar.box = null;
-                    checkSize();
+                    boxOnClick("");
 
                     // pan map to our current location
                     map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
@@ -1035,6 +1026,25 @@ window.onload = function() {
 
         clean_refresh(wvar.mode, true, true);
    });
+}
+
+function boxOnClick(name) {
+    // makes the menu buttons act like a switch
+    var box = document.getElementById(name+"box");
+    var status = !box || box.checkVisibility();
+
+    hideQuerySelectorAll('.flatpage');
+
+    if (status){
+        wvar.box = null;
+    }
+    else {
+        unhideElement(box);
+        box.scrollTo(top);
+        wvar.box = box.id;
+    }
+    lhash_update(true);
+    checkSize();
 }
 
 function check_version(){ // Professional Only

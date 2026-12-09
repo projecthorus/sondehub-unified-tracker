@@ -2322,11 +2322,11 @@ function updateVehicleInfo(vcallsign, newPosition) {
         // hand cursor for dragging the vehicle list
         // I don't think this is useful. The vehicle drag doesn't work atm. And this seemingly didn't work on the old ones. lol
         row.addEventListener("mousedown", () => {
-            document.getElementById("main").classList.add("drag");
+            mainDiv.classList.add("drag");
         });
 
         row.addEventListener("mouseup", () => {
-            document.getElementById("main").classList.remove("drag");
+            mainDiv.classList.remove("drag");
         });
 
         // follow vehicle by clicking on data
@@ -2341,11 +2341,11 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 event.stopPropagation();
 
                 if (pathButton.classList.contains("active")) {
-                    removeActive(pathButton);
+                    removeActiveElement(pathButton);
                     set_polyline_visibility(callsign, false);
                 }
                 else {
-                    addActive(pathButton);
+                    addActiveElement(pathButton);
                     set_polyline_visibility(callsign, true);
                 }
             });
@@ -2358,11 +2358,11 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 event.stopPropagation();
 
                 if(hysplitButton.classList.contains("active")) {
-                    removeActive(hysplitButton);
+                    removeActiveElement(hysplitButton);
                     processHysplit(callsign, false);
                 }
                 else {
-                    addActive(hysplitButton);
+                    addActiveElement(hysplitButton);
                     processHysplit(callsign, true);
                 }
             });
@@ -2371,7 +2371,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
         // expand/collapse data when header is clicked
         header.addEventListener("click", () => {
             if (row.classList.contains('active')) {
-                removeActive(row);
+                removeActiveElement(row);
                 // collapse data for selected vehicle
                 hideElement(header);
 
@@ -2381,7 +2381,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 }
             } else {
                 // expand data for selected vehicle
-                addActive(row);
+                addActiveElement(row);
                 unhideElement(header);
 
 
