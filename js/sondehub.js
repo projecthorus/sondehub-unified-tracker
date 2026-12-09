@@ -2313,6 +2313,80 @@ function updateVehicleInfo(vcallsign, newPosition) {
       }
   }
 
+    // Amateur. Hides / Shows Balloon's path
+    document.querySelectorAll('#main .row .data .vbutton.path').forEach((e) => {
+        e.addEventListener("click", () => {
+            var name = e.getAttribute('data-vcallsign');
+
+            if(e.classList.contains("active")) {
+                removeActive(e);
+                set_polyline_visibility(name, false);
+            }
+            else {
+                addActive(e);
+                set_polyline_visibility(name, true);
+            }
+        });
+    });
+
+    // Amateur. Shows / Hides expected float?
+    document.querySelectorAll('#main .row .data .sbutton.hysplit').forEach((e) => {
+        e.addEventListener("click", () => {
+            var name = e.getAttribute('data-vcallsign');
+
+            if(e.classList.contains("active")) {
+                removeActive(e);
+                processHysplit(name, false);
+            }
+            else {
+                addActive(e);
+                processHysplit(name, true);
+            }
+        });
+    });
+
+    // follow vehicle by clicking on data
+    document.querySelectorAll('#main .row .data').forEach((e) => {
+        e.addEventListener("click", () => {
+            var parent = e.parentElement;
+            followVehicle(parent.getAttribute('data-vcallsign'));
+        });
+    });
+
+    // expand/collapse data when header is clicked
+    document.querySelectorAll('#main .row .header').forEach((e) => {
+        e.addEventListener("click", () => {
+            var parent = e.parentElement;
+            var callsign = parent.getAttribute('data-vcallsign');
+
+            if (parent.classList.contains('active')) {
+                removeActive(parent);
+                // collapse data for selected vehicle
+                hideElement(e);
+
+                // disable following only we are collapsing the followed vehicle
+                if(follow_vehicle !== null && follow_vehicle == callsign) {
+                    stopFollow();
+                }
+            } else {
+                // expand data for selected vehicle
+                addActive(parent);
+                unhideElement(e);
+
+
+                // auto scroll when expanding an item
+                if(document.querySelector('.portrait').checkVisibility()) {
+                    var parentParent = parent.parentElement;
+                    var eName = "." + parentParent.className + " ." + parent.className.match(/vehicle\d+/)[0];
+                    document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+                }
+
+                // pan to selected vehicle
+                followVehicle(callsign);
+            }
+        });
+    });
+
   // mark vehicles as redrawn
   vehicle.updated = false;
 

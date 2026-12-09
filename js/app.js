@@ -635,38 +635,6 @@ $(window).ready(function() {
         graphOpen();
     }
 
-    $("#main").on('click','.row .data .vbutton.path', function(event) {
-        event.stopPropagation();
-
-        var elm = $(this);
-        var name = elm.attr('data-vcallsign');
-
-        if(elm.hasClass("active")) {
-            elm.removeClass('active');
-            set_polyline_visibility(name, false);
-        }
-        else {
-            elm.addClass('active');
-            set_polyline_visibility(name, true);
-        }
-    });
-
-    // Amateur only
-    $("#main").on('click','.row .data .sbutton.hysplit', function(event) {
-        event.stopPropagation();
-
-        var elm = $(this);
-        var name = elm.attr('data-vcallsign');
-
-        if(elm.hasClass("active")) {
-            elm.removeClass('active');
-            processHysplit(name, false);
-        }
-        else {
-            elm.addClass('active');
-            processHysplit(name, true);
-        }
-    });
 
     // reset nite-overlay and timebox when mouse goes out of the graph box
     $("#telemetry_graph").on('mouseout','.holder', function() {
@@ -681,43 +649,6 @@ $(window).ready(function() {
     });
     $("body").on("mouseup", function () {
         $("#main").removeClass("drag");
-    });
-
-    // follow vehicle by clicking on data
-    $('#main').on('click', '.row .data', function() {
-        var e = $(this).parent();
-
-        followVehicle(e.attr('data-vcallsign'));
-    });
-
-    // expand/collapse data when header is clicked
-    $('#main').on('click', '.row .header', function() {
-        var e = $(this).parent();
-        if(e.hasClass('active')) {
-            // collapse data for selected vehicle
-            e.removeClass('active');
-            e.find('.data').hide();
-
-
-            // disable following only we are collapsing the followed vehicle
-            if(follow_vehicle !== null && follow_vehicle == e.attr('data-vcallsign')) {
-                stopFollow();
-            }
-        } else {
-            // expand data for selected vehicle
-            e.addClass('active');
-            e.find('.data').show();
-
-
-            // auto scroll when expanding an item
-            if($('.portrait:visible').length) {
-                var eName = "." + e.parent().attr('class') + " ." + e.attr('class').match(/vehicle\d+/)[0];
-                $(eName)[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
-            }
-
-            // pan to selected vehicle
-            followVehicle(e.attr('data-vcallsign'));
-        }
     });
 
     // menu interface options
