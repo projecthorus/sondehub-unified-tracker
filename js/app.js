@@ -6,7 +6,8 @@ var is_mobile = false;
 // hash url
 var history_supported = (typeof history !== 'undefined');
 
-const searchbox = document.querySelector("header .search input[type='text']");
+const searchForm = document.querySelector("header .search form");
+const searchbox = searchForm.querySelector("input[type='text']");
 const callsignbox = document.getElementById('cc_callsign');
 const chasecarToggle = document.getElementById("sw_chasecar");
 const timebox = document.getElementById('timebox');
@@ -1049,30 +1050,27 @@ $(window).ready(function() {
         }
    });
 
-   $("header .search form").on('submit', function(e) {
-       e.preventDefault();
-
-    // Combined both
-       var text = searchbox.value.replace(/;/g,",");
-       if (isProfessional()) {
+   searchForm.addEventListener("submit", () => {
+        // Combined both
+        var text = searchbox.value.replace(/;/g,",");
+        if (isProfessional()) {
             text = text.toUpperCase();
-       }
-       searchbox.value = text; // update field in case it wasn't already uppercase
+        }
+        searchbox.value = text; // update field in case it wasn't already uppercase
 
-       if(text === wvar.query) return;
+        if(text === wvar.query) return;
 
-       // when running an empty search, it's probably best to reset the query mode
+        // when running an empty search, it's probably best to reset the query mode
+        wvar.query = text;
+        stopFollow();
+        zoomed_in = false;
+        if (sondePrefix.indexOf(wvar.query) > -1) {
+            wvar.zoom = false;
+        } else {
+            wvar.zoom = true;
+        }
 
-       wvar.query = text;
-       stopFollow();
-       zoomed_in = false;
-       if (sondePrefix.indexOf(wvar.query) > -1) {
-        wvar.zoom = false;
-       } else {
-        wvar.zoom = true;
-       }
-
-       clean_refresh(wvar.mode, true, true);
+        clean_refresh(wvar.mode, true, true);
    });
 });
 
