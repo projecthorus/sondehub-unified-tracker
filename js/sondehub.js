@@ -2313,56 +2313,57 @@ function updateVehicleInfo(vcallsign, newPosition) {
       }
   }
 
-    // Amateur. Hides / Shows Balloon's path
-    document.querySelectorAll('#main .row .data .vbutton.path').forEach((e) => {
-        e.addEventListener("click", () => {
-            var name = e.getAttribute('data-vcallsign');
+    rows = document.querySelectorAll('#main .row');
+    rows.forEach((row) => {
+        var callsign = row.getAttribute('data-vcallsign');
+        var data = row.querySelector('.data');
+        var header = row.querySelector('.header');
 
-            if(e.classList.contains("active")) {
-                removeActive(e);
-                set_polyline_visibility(name, false);
-            }
-            else {
-                addActive(e);
-                set_polyline_visibility(name, true);
-            }
+        // follow vehicle by clicking on data
+        data.addEventListener("click", () => {
+            followVehicle(callsign);
         });
-    });
 
-    // Amateur. Shows / Hides expected float?
-    document.querySelectorAll('#main .row .data .sbutton.hysplit').forEach((e) => {
-        e.addEventListener("click", () => {
-            var name = e.getAttribute('data-vcallsign');
+        // Amateur. Hides / Shows Balloon's path
+        var pathButton = data.querySelector('.vbutton.path');
+        if (pathButton){
+            pathButton.addEventListener("click", (event) => {
+                event.stopPropagation();
 
-            if(e.classList.contains("active")) {
-                removeActive(e);
-                processHysplit(name, false);
-            }
-            else {
-                addActive(e);
-                processHysplit(name, true);
-            }
-        });
-    });
+                if (pathButton.classList.contains("active")) {
+                    removeActive(pathButton);
+                    set_polyline_visibility(callsign, false);
+                }
+                else {
+                    addActive(pathButton);
+                    set_polyline_visibility(callsign, true);
+                }
+            });
+        }
 
-    // follow vehicle by clicking on data
-    document.querySelectorAll('#main .row .data').forEach((e) => {
-        e.addEventListener("click", () => {
-            var parent = e.parentElement;
-            followVehicle(parent.getAttribute('data-vcallsign'));
-        });
-    });
+        // Amateur. Shows / Hides expected float?
+        var hysplitButton = data.querySelector('.sbutton.hysplit');
+        if (hysplitButton) {
+            hysplitButton.addEventListener("click", (event) => {
+                event.stopPropagation();
 
-    // expand/collapse data when header is clicked
-    document.querySelectorAll('#main .row .header').forEach((e) => {
-        e.addEventListener("click", () => {
-            var parent = e.parentElement;
-            var callsign = parent.getAttribute('data-vcallsign');
+                if(hysplitButton.classList.contains("active")) {
+                    removeActive(hysplitButton);
+                    processHysplit(callsign, false);
+                }
+                else {
+                    addActive(hysplitButton);
+                    processHysplit(callsign, true);
+                }
+            });
+        }
 
-            if (parent.classList.contains('active')) {
-                removeActive(parent);
+        // expand/collapse data when header is clicked
+        header.addEventListener("click", () => {
+            if (row.classList.contains('active')) {
+                removeActive(row);
                 // collapse data for selected vehicle
-                hideElement(e);
+                hideElement(header);
 
                 // disable following only we are collapsing the followed vehicle
                 if(follow_vehicle !== null && follow_vehicle == callsign) {
@@ -2370,14 +2371,13 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 }
             } else {
                 // expand data for selected vehicle
-                addActive(parent);
-                unhideElement(e);
+                addActive(row);
+                unhideElement(header);
 
 
                 // auto scroll when expanding an item
                 if(document.querySelector('.portrait').checkVisibility()) {
-                    var parentParent = parent.parentElement;
-                    var eName = "." + parentParent.className + " ." + parent.className.match(/vehicle\d+/)[0];
+                    var eName = ".portrait" + " ." + row.className.match(/vehicle\d+/)[0];
                     document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
                 }
 
@@ -2386,7 +2386,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
             }
         });
     });
-
   // mark vehicles as redrawn
   vehicle.updated = false;
 
