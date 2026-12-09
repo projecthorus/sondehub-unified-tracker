@@ -6,11 +6,15 @@ var is_mobile = false;
 // hash url
 var history_supported = (typeof history !== 'undefined');
 
-const searchbox = document.querySelector("header .search input[type='text']");
+const searchForm = document.querySelector("header .search form");
+const searchbox = searchForm.querySelector("input[type='text']");
 const callsignbox = document.getElementById('cc_callsign');
 const chasecarToggle = document.getElementById("sw_chasecar");
 const timebox = document.getElementById('timebox');
 const lookanglesbox = document.getElementById('lookanglesbox');
+const mainDiv = document.getElementById("main");
+
+var stText, updatedText, stTimer, modulationFilterElement; // assigned value when created in sondehub.js > load()
 
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
@@ -39,7 +43,7 @@ function hideElementById(queryString) {
 
 // Unhide Elements
 function unhideElement(element) {
-    element.style.display = "unset";
+    element.style.display = '';
 }
 
 function unhideQuerySelectorAll(queryString) {
@@ -65,6 +69,22 @@ function switchOff(element) {
     element.classList.add('off');
 }
 
+// Active
+function addActiveElement(element) {
+    element.classList.add('active');
+}
+
+function addActiveQuerySelector(queryString) {
+    addActiveElement(document.querySelector(queryString));
+}
+function removeActiveElement(element) {
+    element.classList.remove('active');
+}
+
+function removeActiveAll() {
+    document.querySelectorAll(".row.active").forEach((element) => removeActiveElement(element));
+}
+
 function switchPresent(element){
     element.classList.remove('past');
     element.classList.add('present');
@@ -73,6 +93,10 @@ function switchPresent(element){
 function switchPast(element){
     element.classList.add('past');
     element.classList.remove('present');
+}
+
+function hashFeatureFlagChecker(v) {
+    return v == null || v.trim().length == 0 || !!parseInt(v);
 }
 
 function lhash_update(history_step) {
@@ -122,8 +146,8 @@ function lhash_update(history_step) {
         hash += "&box="+wvar.box;
     }
     // Amateur Only
-    if (document.getElementById("modulationfilter").value != "all"){
-        hash += "&mo=" + document.getElementById("modulationfilter").value;
+    if (modulationFilterElement && modulationFilterElement.value != "all"){
+        hash += "&mo=" + modulationFilterElement.value;
     }
 
     hash = encodeURI(hash);
@@ -140,7 +164,7 @@ function lhash_update(history_step) {
 }
 
 // wvar detection
-var wvar = {
+const wvarTemplate = {
     enabled: false,
     vlist: true,
     graph: true,
@@ -156,6 +180,7 @@ var wvar = {
     box: ""
 };
 
+var wvar = structuredClone(wvarTemplate);
 
 function load_hash(no_refresh) {
     no_refresh = (no_refresh === null);
@@ -170,21 +195,12 @@ function load_hash(no_refresh) {
     // defaults
     manual_pan = false;
 
-    var def = {
-        mode: wvar.mode,
-        zoom: true,
-        focus: "",
-        query: "",
-        nyan: false,
-        indexColouring: isAmateur(),
-        nena: false,
-        box: ""
-    };
+    var def = structuredClone(wvarTemplate);
 
     parms.forEach(function(v) {
         v = v.split('=');
         k = v[0];
-        v = decodeURIComponent(v[1]);
+        v = decodeURIComponent(v[1] ?? "");
 
         switch(k) {
             // Map Tile
@@ -231,10 +247,6 @@ function load_hash(no_refresh) {
                 def.query = v;
                 searchbox.value = v;
                 break;
-            // Nyan Cat Icons
-            case "nyan":
-                def[k] = !!parseInt(v);
-                break;
             case "site":
                 focusID = v;
                 gotoSite(v);
@@ -243,20 +255,16 @@ function load_hash(no_refresh) {
             case "box":
                 def[k] = v;
                 break;
-            // Hast du etwas Zeit für mich?
-            case "nena":
-                def[k] = !!parseInt(v);
-                break;
-            // Amaetur by default, the ballon's colour is determined by the order they loaded in, hence index
-            case "indexColouring":
-                def[k] = !!parseInt(v);
+            case "nyan":  // Nyan Cat Icons
+            case "nena":  // Hast du etwas Zeit für mich?
+            case "indexColouring": // Amaetur by default, the ballon's colour is determined by the order they loaded in, hence index
+                def[k] = hashFeatureFlagChecker(v);
                 break;
             // Modulation Filter (Amateur Only)
             case "mo":
-                modulationFilterElement = document.getElementById("modulationfilter")
                 // load_hash gets called a number of times, including in "callBack", so I can skip setting the modulation filter element if it's null
                 if (modulationFilterElement !== null) {
-                    document.getElementById("modulationfilter").value = v;
+                    modulationFilterElement.value = v;
                     sidebar_update();
                 }
                 break;
@@ -272,11 +280,16 @@ function load_hash(no_refresh) {
 
     $.extend(true, wvar, def);
     // Map condition and nested if statements only in professional
-    if(map){
-
+    if (map){
         hideQuerySelectorAll(".flatpage");
         if (def["box"]){
-            unhideElementById(def["box"]);
+            var element = document.getElementById(def["box"]);
+            if (element !== null) {
+                unhideElement(element);
+            }
+            else {
+                def["box"] = null;
+            }
         }
         checkSize(); // Professional Only 
         wvar["box"] = def["box"];
@@ -288,8 +301,8 @@ function load_hash(no_refresh) {
                 clean_refresh(wvar.mode, true);
             }
             else if(refocus) {
-                $(".row.active").removeClass('active');
-                $(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
+                removeActiveAll();
+                addActiveQuerySelector(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
                 followVehicle(wvar.focus, manual_pan, true);
             }
         }
@@ -297,34 +310,6 @@ function load_hash(no_refresh) {
     }
 }
 window.onhashchange = load_hash;
-
-var params = window.location.search.substring(1).split('&');
-for (var idx in params) {
-    var line = params[idx].split('=');
-    if(line.length < 2) continue;
-
-    switch(line[0]) {
-        case "embed":
-            if(line[1] == "1") {
-                wvar.enabled = true;
-            }
-            break;
-        case "hidelist": if(line[1] == "1") wvar.vlist = false; break;
-        case "hidegraph": if(line[1] == "1") wvar.graph = false; break;
-        case "expandgraph": if(line[1] == "1") wvar.graph_expanded = true; break;
-        case "filter":
-            wvar.query = decodeURIComponent(line[1]).replace(/;/g,",");
-            searchbox.value = wvar.query;
-            break;
-        case "nyan": wvar.nyan = true; break;
-        case "focus": wvar.focus = decodeURIComponent(line[1]); break;
-        case "docid": wvar.docid = line[1]; break;
-        case "nena": wvar.nena = true; break;
-        case "indexColouring": 
-            wvar.indexColouring = line[1] == "1";
-            break;
-    }
-}
 
 // loads the tracker interface
 function trackerInit() {
@@ -339,14 +324,14 @@ function trackerInit() {
         map.setView(coords, zoomLevel, {animate: false});
     }
 
-
-    $('#loading,#settingsbox,#aboutbox,#embedbox,#chasebox').hide(); // welcome screen //embedbox only in amateur
-    $('header,#main').show(); // interface elements
+    hideElementById("loading");
+    unhideQuerySelector('header');
+    unhideElement(mainDiv);
     checkSize();
 
     // if we there is enough screen space open aboutbox on startup
-    if(!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
-        $('.nav li[function=about]').click(); 
+    if(!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900 && !wvar.box) {
+       boxOnClick("about");
     }
 
     if(is_mobile || wvar.enabled) $(".nav .wvar").hide();
@@ -359,9 +344,7 @@ function trackerInit() {
 
         return;
     }
-    
-    lhash_update(true); // Professional Only
-
+    lhash_update(true);
 }
 
 // load the app after a 3s timeout
@@ -450,13 +433,6 @@ function positionUpdateError(error) {
 }
 
 var positionUpdateHandle = function(position) {
-    if(CHASE_enabled && !CHASE_listenerSent) {
-        if(offline.get('opt_station')) {
-            ChaseCar.putListenerInfo(callsign);
-            CHASE_listenerSent = true;
-        }
-    }
-
     var lat = position.coords.latitude;
     var lon = position.coords.longitude;
     var alt = (position.coords.altitude) ? position.coords.altitude : 0;
@@ -618,7 +594,7 @@ var updateTime = function(date) {
     }
 };
 
-$(window).ready(function() {
+window.onload = function() {
     // refresh timebox
     setInterval(function() {
         updateTime(new Date());
@@ -627,138 +603,63 @@ $(window).ready(function() {
     // resize elements if needed
     checkSize();
 
+    var telemetry_graph = document.getElementById('telemetry_graph');
 
-    $('#telemetry_graph').on('click', '.graph_label', function() {
-        var e = $(this), h;
-        if(e.hasClass('active')) {
-            e.removeClass('active');
-            h = $('#map').height() + $('#telemetry_graph').height();
+    var graphOpen = function() {
+        var mapE = document.getElementById("map");
+        var h = mapE.offsetHeight;
+
+        if (e.classList.contains("active")) {
+            removeActiveElement(e);
+            h += telemetry_graph.offsetHeight;
 
             plot_open = false;
-        } else {
-            e.addClass('active');
-            h = $('#map').height() - $('#telemetry_graph').height();
+        }
+        else {
+            addActiveElement(e);
+            h -= telemetry_graph.offsetHeight;
 
             plot_open = true;
         }
-        $('#map').stop(null,null).animate({'height': h}, function() {
-            if(map) map.invalidateSize();
+        // Cancels all animations on the map
+        mapE.getAnimations().forEach((e) => e.pause());
+        // Sets the height of map to new size
+        mapE.style.height = h + "px";
 
-            if(plot_open &&
-               follow_vehicle !== null &&
-               (follow_vehicle != graph_vehicle || vehicles[follow_vehicle].graph_data_updated)) updateGraph(follow_vehicle, true);
-        });
-    });
+        if (map){
+            map.invalidateSize();
+        }
+
+        if (plot_open &&
+            follow_vehicle !== null &&
+            (follow_vehicle != graph_vehicle || vehicles[follow_vehicle].graph_data_updated)
+        ){
+            updateGraph(follow_vehicle, true);
+        }
+    }
+
+    var graph_label = telemetry_graph.querySelector('.graph_label');
+    graph_label.addEventListener("click", () => graphOpen());
 
     // expand graph on startup, if nessary
-    if(wvar.graph_expanded) $('#telemetry_graph .graph_label').click();
-
-    $("#main").on('click','.row .data .vbutton.path', function(event) {
-        event.stopPropagation();
-
-        var elm = $(this);
-        var name = elm.attr('data-vcallsign');
-
-        if(elm.hasClass("active")) {
-            elm.removeClass('active');
-            set_polyline_visibility(name, false);
-        }
-        else {
-            elm.addClass('active');
-            set_polyline_visibility(name, true);
-        }
-    });
-
-    // Amateur only
-    $("#main").on('click','.row .data .sbutton.hysplit', function(event) {
-        event.stopPropagation();
-
-        var elm = $(this);
-        var name = elm.attr('data-vcallsign');
-
-        if(elm.hasClass("active")) {
-            elm.removeClass('active');
-            processHysplit(name, false);
-        }
-        else {
-            elm.addClass('active');
-            processHysplit(name, true);
-        }
-    });
+    if(wvar.graph_expanded){
+        graphOpen();
+    }
 
     // reset nite-overlay and timebox when mouse goes out of the graph box
-    $("#telemetry_graph").on('mouseout','.holder', function() {
-        if(plot_crosshair_locked) return;
-
+    telemetry_graph.querySelector('.holder').addEventListener('mouseout', () => {
+        if(plot_crosshair_locked) { 
+            return;
+        }
         updateGraph(null, true);
     });
 
-    // hand cursor for dragging the vehicle list
-    $("#main").on("mousedown", ".row", function () {
-        $("#main").addClass("drag");
-    });
-    $("body").on("mouseup", function () {
-        $("#main").removeClass("drag");
-    });
-
-    // follow vehicle by clicking on data
-    $('#main').on('click', '.row .data', function() {
-        var e = $(this).parent();
-
-        followVehicle(e.attr('data-vcallsign'));
-    });
-
-    // expand/collapse data when header is clicked
-    $('#main').on('click', '.row .header', function() {
-        var e = $(this).parent();
-        if(e.hasClass('active')) {
-            // collapse data for selected vehicle
-            e.removeClass('active');
-            e.find('.data').hide();
-
-
-            // disable following only we are collapsing the followed vehicle
-            if(follow_vehicle !== null && follow_vehicle == e.attr('data-vcallsign')) {
-                stopFollow();
-            }
-        } else {
-            // expand data for selected vehicle
-            e.addClass('active');
-            e.find('.data').show();
-
-
-            // auto scroll when expanding an item
-            if($('.portrait:visible').length) {
-                var eName = "." + e.parent().attr('class') + " ." + e.attr('class').match(/vehicle\d+/)[0];
-                $(eName)[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
-            }
-
-            // pan to selected vehicle
-            followVehicle(e.attr('data-vcallsign'));
-        }
-    });
 
     // menu interface options
     document.querySelectorAll('.nav li').forEach((li) => {
         li.addEventListener("click", () => {
             var name = li.getAttribute('function');
-
-            // makes the menu buttons act like a switch
-            var box = document.getElementById(name+"box");
-            if (box.checkVisibility()){
-                hideElement(box);
-                wvar.box = null;
-            }
-            else {
-                hideQuerySelectorAll('.flatpage');
-                unhideElement(box);
-                box.scrollTo(top);
-                wvar.box = box.id;
-            }
-
-            lhash_update(true);
-        
-            checkSize();
+            boxOnClick(name);
         });
     });
 
@@ -784,15 +685,6 @@ $(window).ready(function() {
             callsignbox.disabled = true;
             switchOn(chasecarToggle);
 
-            // push listener doc to SondeHub
-            // this gets a station on the map, under the car marker
-            // im still not sure its nessesary
-            if(!CHASE_listenerSent) {
-                if(offline.get('opt_station')) {
-                    ChaseCar.putListenerInfo(callsign);
-                    CHASE_listenerSent = true;
-                }
-            }
             // if already have a position push it to SondeHub
             if(GPS_ts) {
                 ChaseCar.updatePosition(callsign, { coords: { latitude: GPS_lat, longitude: GPS_lon, altitude: GPS_alt, speed: GPS_speed }});
@@ -805,7 +697,7 @@ $(window).ready(function() {
         }
     });
 
-// Chase Car
+    // Chase Car
     // remember callsign as a cookie
     callsignbox.addEventListener("keyup", function() {
         callsign = callsignbox.value.trim();
@@ -820,35 +712,32 @@ $(window).ready(function() {
     // settings page
 
     // list of all switches
-    var opts = [
-        "#sw_layers_aprs",
-        "#sw_offline",
-        "#sw_station",
-        "#sw_imperial",
-        "#sw_haxis_hours",
-        "#sw_daylight",
-        "#sw_hide_receivers",
-        "#sw_hide_chase",
-        "#sw_hide_timebox",
-        "#sw_hilight_vehicle",
-        '#sw_hide_titles',
-        '#sw_selective_sidebar',
-        "#sw_nowelcome",
-        "#sw_interpolate",
+    const settingOpts = {
+        "imperial": document.getElementById("sw_imperial"),
+        "haxis_hours": document.getElementById("sw_haxis_hours"),
+        "daylight": document.getElementById("sw_daylight"),
+        "hide_receivers": document.getElementById("sw_hide_receivers"),
+        "hide_chase": document.getElementById("sw_hide_chase"),
+        "hide_timebox": document.getElementById("sw_hide_timebox"),
+        "hilight_vehicle": document.getElementById("sw_hilight_vehicle"),
+        "hide_titles": document.getElementById("sw_hide_titles"),
+        "selective_sidebar": document.getElementById("sw_selective_sidebar"),
+        "nowelcome": document.getElementById("sw_nowelcome"),
+        "interpolate": document.getElementById("sw_interpolate"),
+        "hide_horizon": document.getElementById("sw_hide_horizon"),
         // Amateur Only Options
-        '#sw_hide_horizon',
-        '#sw_show_aprs',
-        '#sw_show_testing',
-        "#sw_float_wide",
+        "show_aprs": document.getElementById("sw_show_aprs"),
+        "show_testing": document.getElementById("sw_show_testing"),
+        "float_wide": document.getElementById("sw_float_wide"),
         // Professional Only Options
-        "#sw_hide_recoveries",
-        '#sw_layers_launches',
-    ];
-
-        // applies functionality when switches are toggled
-    document.querySelectorAll(opts.join(',')).forEach((e) => {
+        "hide_recoveries": document.getElementById("sw_hide_recoveries"),
+        "layers_launches": document.getElementById("sw_layers_launches"),
+    }
+    // Looping through all the settings objects
+    Object.entries(settingOpts).forEach(([name, e]) => {
+        var opt_name = "opt_" + name;
+        // Add Listener when switches are toggled
         e.addEventListener("click", () => {
-            var name = e.id.replace('sw', 'opt');
             var on;
 
             if(e.classList.contains('on')) {
@@ -860,10 +749,10 @@ $(window).ready(function() {
             }
 
             // remember choice
-            offline.set(name, on);
+            offline.set(opt_name, on);
 
             // execute functionality
-            switch(name) {
+            switch(opt_name) {
                 case "opt_hilight_vehicle":
                     if(on) focusVehicle(follow_vehicle);
                     else focusVehicle(null, true);
@@ -952,10 +841,6 @@ $(window).ready(function() {
                         showTitles();
                     }
                     break;
-                case "opt_layers_aprs":
-                    if(on) map.overlayMapTypes.setAt("1", overlayAPRS);
-                    else map.overlayMapTypes.setAt("1", null);
-                    break;
                 case "opt_selective_sidebar":
                     sidebar_update();
                     break;
@@ -979,15 +864,12 @@ $(window).ready(function() {
                     break;
             }
         });
+
+        // Set state based on session storage
+        if (offline.get(opt_name)) { 
+            switchOn(e);
+        }
     });
-
-    // set the switch, based on the remembered choice
-    for(var k in opts) {
-        var switch_id = opts[k];
-        var opt_name = switch_id.replace("#sw_", "opt_");
-
-        if(offline.get(opt_name)) $(switch_id).removeClass('off').addClass('on');
-    }
 
     // We are able to get GPS position on idevices, if the user allows
     // The position is displayed in top right corner of the screen
@@ -998,20 +880,26 @@ $(window).ready(function() {
         // the button pans the map to the user current location
         //if(is_mobile && !wvar.enabled) $("[function=chasecar]").show();
         // Enable the chase-car option for all browsers, not just mobile ones.
-        $("[function=chasecar]").show();
-        $("#locate-me,#app_name").attr('style','').click(function() {
-            if(currentPosition) {
-                // disable following of vehicles
-                stopFollow();
-                // open map
-                $('.nav [function=home]').click();
-                // pan map to our current location
-                map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
-            } else {
-                alert("No position available");
-            }
-        });
 
+        unhideQuerySelector('[function=chasecar]');
+        ["locate-me","app_name"].forEach(id => {
+            element = document.getElementById(id);
+            element.style = '';
+
+            element.addEventListener("click", (event) => {
+                if(currentPosition) {
+                    // disable following of vehicles
+                    stopFollow();
+                    
+                    boxOnClick("");
+
+                    // pan map to our current location
+                    map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
+                } else {
+                    alert("No position available");
+                }
+            });
+        });
         navigator.geolocation.getCurrentPosition(positionUpdateHandle);
 
         if(navigator.geolocation){
@@ -1041,13 +929,14 @@ $(window).ready(function() {
     ];
 
     // generate the list of switches for each overlay
-    var elm = $("#weatherbox .slimContainer");
+    weatherBox = document.getElementById("weatherbox");
+    weatherBoxContent = weatherBox.getElementsByClassName("slimContainer")[0];
     var j;
     for(j in overlayList) {
         var region = overlayList[j][0];
         var switches = overlayList[j][1];
 
-        elm.append("<h4>"+region+"</h4><hr>");
+        weatherBoxContent.insertAdjacentHTML("beforeend", "<h4>"+region+"</h4><hr>");
 
         var i;
         for(i in switches) {
@@ -1062,82 +951,101 @@ $(window).ready(function() {
                      '</div>' +
                      '</div>';
 
-            elm.append(html);
+            weatherBoxContent.insertAdjacentHTML("beforeend", html);
         }
     }
 
     var weatherLayer;
 
     // the magic that makes the switches do things
-    elm.find(".switch").click(function() {
-        var e = $(this);
-        var name = e.attr('id').replace('sw', 'opt');
-        var id = name.replace("opt_weather_","");
-        var on;
+    var switches = weatherBoxContent.querySelectorAll(".switch");
+    switches.forEach((e) => {
+        e.addEventListener("click", () => {
+            var name = e.id.replace('sw', 'opt');
+            var id = name.replace("opt_weather_","");
+            var on;
 
-        try {
-            map.removeLayer(weatherLayer);
-        } catch (err) {};
+            try {
+                map.removeLayer(weatherLayer);
+            } catch (err) {};
 
-        try {
-            map.removeLayer(RainRadar);
-        } catch (err) {};
+            try {
+                map.removeLayer(RainRadar);
+            } catch (err) {};
 
-        try {
-            map.removeLayer(RainRadarCoverage);
-        } catch (err) {};
+            try {
+                map.removeLayer(RainRadarCoverage);
+            } catch (err) {};
 
 
-        if(e.hasClass('on')) {
-            e.removeClass('on').addClass('off');
-            on = 0;
-        } else {
-            // only one overlay at a time
-            $("#weatherbox .switch").removeClass('on').addClass('off');
-            e.removeClass('off').addClass('on');
-            on = 1;
-        }
-
-        if(on) {
-            if (id == "rainviewer") {
-                RainRadar.addTo(map);
-            } else if (id == "rainviewer-coverage") {
-                RainRadarCoverage.addTo(map);
+            if(e.classList.contains('on')) {
+                switchOff(e);
+                on = 0;
             } else {
-                weatherLayer = L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/' + id + '/{z}/{x}/{y}.png?' + (new Date()).getTime(), {
-                    opacity: 0.6,
-                    attribution: '&copy; <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>'
-                }).addTo(map);
+                switches.forEach((e) => {
+                    switchOff(e);
+                });
+                switchOn(e);
+                on = 1;
             }
-        }
-   });
 
-   $("header .search form").on('submit', function(e) {
-       e.preventDefault();
+            if (on) {
+                if (id == "rainviewer") {
+                    RainRadar.addTo(map);
+                } else if (id == "rainviewer-coverage") {
+                    RainRadarCoverage.addTo(map);
+                } else {
+                    weatherLayer = L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/' + id + '/{z}/{x}/{y}.png?' + (new Date()).getTime(), {
+                        opacity: 0.6,
+                        attribution: '&copy; <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>'
+                    }).addTo(map);
+                }
+            }
+        });
+    });
 
-    // Combined both
-       var text = searchbox.value.replace(/;/g,",");
-       if (isProfessional()) {
+   searchForm.addEventListener("submit", () => {
+        // Combined both
+        var text = searchbox.value.replace(/;/g,",");
+        if (isProfessional()) {
             text = text.toUpperCase();
-       }
-       searchbox.value = text; // update field in case it wasn't already uppercase
+        }
+        searchbox.value = text; // update field in case it wasn't already uppercase
 
-       if(text === wvar.query) return;
+        if(text === wvar.query) return;
 
-       // when running an empty search, it's probably best to reset the query mode
+        // when running an empty search, it's probably best to reset the query mode
+        wvar.query = text;
+        stopFollow();
+        zoomed_in = false;
+        if (sondePrefix.indexOf(wvar.query) > -1) {
+            wvar.zoom = false;
+        } else {
+            wvar.zoom = true;
+        }
 
-       wvar.query = text;
-       stopFollow();
-       zoomed_in = false;
-       if (sondePrefix.indexOf(wvar.query) > -1) {
-        wvar.zoom = false;
-       } else {
-        wvar.zoom = true;
-       }
-
-       clean_refresh(wvar.mode, true, true);
+        clean_refresh(wvar.mode, true, true);
    });
-});
+}
+
+function boxOnClick(name) {
+    // makes the menu buttons act like a switch
+    var box = document.getElementById(name+"box");
+    var status = !box || box.checkVisibility();
+
+    hideQuerySelectorAll('.flatpage');
+
+    if (status){
+        wvar.box = null;
+    }
+    else {
+        unhideElement(box);
+        box.scrollTo(top);
+        wvar.box = box.id;
+    }
+    lhash_update(true);
+    checkSize();
+}
 
 function check_version(){ // Professional Only
     const updateRequest = new Request("js/version.json");

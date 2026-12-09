@@ -22,12 +22,12 @@ if (isAmateur()) {
 }
 
 // Amateur Only
-    // Grafana dashboard for slower update-rate payloads (APRS)
-    var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
-    // Grafana dashboard for WSPR flight
-    var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
-    // Grafana dashboard for Wenet payloads
-    var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
+// Grafana dashboard for slower update-rate payloads (APRS)
+var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
+// Grafana dashboard for WSPR flight
+var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
+// Grafana dashboard for Wenet payloads
+var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
 // Amateur Only End 
 
 var livedata = "wss://ws-reader.v2.sondehub.org/";
@@ -98,8 +98,8 @@ var manual_pan = false;
 var car_index = 0;
 var car_colors = ["#a6cee3", "#1f78b4", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6"];
 var balloon_index = 0; // Amateur 
-var balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
-
+const default_balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
+var balloon_colors = default_balloon_colors;
 var nyan_color_index = 0;
 var nyan_colors = ['nyan', 'nyan-coin', 'nyan-mon', 'nyan-pirate', 'nyan-cool', 'nyan-tothemax', 'nyan-pumpkin', 'nyan-afro', 'nyan-coin', 'nyan-mummy'];
 var rainbow = ["#ff0000", "#fc9a00", "#f6ff00", "#38ff01", "#009aff","#0000ff"];
@@ -426,14 +426,13 @@ var ls_receivers = false;
 var ls_pred = false;
 
 // Professional Start
-    // AWS S3
-    AWS.config.region = 'us-east-1';
-    
-    var s3 = new AWS.S3({
-        params: {Bucket: 'history'},
-        endpoint: 'https://sondehub.org'
-    });
-    // Professional End
+// AWS S3
+AWS.config.region = 'us-east-1';
+var s3 = new AWS.S3({
+    params: {Bucket: 'history'},
+    endpoint: 'https://sondehub.org'
+});
+// Professional End
 
 var tempLaunchData = {};
 
@@ -788,9 +787,9 @@ function clean_refresh(text, force, history_step) {
 
     if (clientActive) {
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (!stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         $("#stText").text("");
     }
@@ -1214,13 +1213,14 @@ function load() {
               $("#lookanglesbox .nofollow").fadeIn(500, "easeOut");
           }
         });
-        // Only in Amateur
-        // if there is enough screen space open aboutbox on startup
-        if (!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
-            $('.nav li[function=about]').click();
-        }
 
     }, 500);
+
+    // Setting the global variables to be the correct dom element
+    stTimer = document.getElementById("stTimer");
+    updatedText = document.getElementById("updatedText");
+    stText = document.getElementById('stText');
+    modulationFilterElement = document.getElementById("modulationFilter");
 }
 
 // Amateur Only Mode, for time periods > month
@@ -1324,7 +1324,7 @@ function panTo(vcallsign) {
 
 // modulation Filter Amateur
 function isVehicleFiltered(serial){
-    if ( document.getElementById("modulationfilter") && document.getElementById("modulationfilter").value && document.getElementById("modulationfilter").value != "all"){
+    if ( modulationFilterElement && modulationFilterElement.value && modulationFilterElement.value != "all"){
         if (vehicles[serial]['vehicle_type'] != 'balloon'){
             return false
         } else {
@@ -1332,7 +1332,7 @@ function isVehicleFiltered(serial){
                 vehicles[serial]['curr_position'] && 
                 vehicles[serial]['curr_position']['data'] &&
                 vehicles[serial]['curr_position']['data']['modulation'] &&
-                vehicles[serial]['curr_position']['data']['modulation'].includes(document.getElementById("modulationfilter").value)) {
+                vehicles[serial]['curr_position']['data']['modulation'].includes(modulationFilterElement.value)) {
                 return false
             } else {
                 return true
@@ -2313,6 +2313,89 @@ function updateVehicleInfo(vcallsign, newPosition) {
       }
   }
 
+    rows = document.querySelectorAll('#main .row');
+    rows.forEach((row) => {
+        var callsign = row.getAttribute('data-vcallsign');
+        var data = row.querySelector('.data');
+        var header = row.querySelector('.header');
+
+        // hand cursor for dragging the vehicle list
+        // I don't think this is useful. The vehicle drag doesn't work atm. And this seemingly didn't work on the old ones. lol
+        row.addEventListener("mousedown", () => {
+            mainDiv.classList.add("drag");
+        });
+
+        row.addEventListener("mouseup", () => {
+            mainDiv.classList.remove("drag");
+        });
+
+        // follow vehicle by clicking on data
+        data.addEventListener("click", () => {
+            followVehicle(callsign);
+        });
+
+        // Amateur. Hides / Shows Balloon's path
+        var pathButton = data.querySelector('.vbutton.path');
+        if (pathButton){
+            pathButton.addEventListener("click", (event) => {
+                event.stopPropagation();
+
+                if (pathButton.classList.contains("active")) {
+                    removeActiveElement(pathButton);
+                    set_polyline_visibility(callsign, false);
+                }
+                else {
+                    addActiveElement(pathButton);
+                    set_polyline_visibility(callsign, true);
+                }
+            });
+        }
+
+        // Amateur. Shows / Hides expected float?
+        var hysplitButton = data.querySelector('.sbutton.hysplit');
+        if (hysplitButton) {
+            hysplitButton.addEventListener("click", (event) => {
+                event.stopPropagation();
+
+                if(hysplitButton.classList.contains("active")) {
+                    removeActiveElement(hysplitButton);
+                    processHysplit(callsign, false);
+                }
+                else {
+                    addActiveElement(hysplitButton);
+                    processHysplit(callsign, true);
+                }
+            });
+        }
+
+        // expand/collapse data when header is clicked
+        header.addEventListener("click", () => {
+            if (row.classList.contains('active')) {
+                removeActiveElement(row);
+                // collapse data for selected vehicle
+                hideElement(header);
+
+                // disable following only we are collapsing the followed vehicle
+                if(follow_vehicle !== null && follow_vehicle == callsign) {
+                    stopFollow();
+                }
+            } else {
+                // expand data for selected vehicle
+                addActiveElement(row);
+                unhideElement(header);
+
+
+                // auto scroll when expanding an item
+                if(document.querySelector('.portrait').checkVisibility()) {
+                    var eName = ".portrait" + " ." + row.className.match(/vehicle\d+/)[0];
+                    document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+                }
+
+                // pan to selected vehicle
+                followVehicle(callsign);
+            }
+        });
+    });
   // mark vehicles as redrawn
   vehicle.updated = false;
 
@@ -3464,15 +3547,17 @@ function addPosition(position) {
                 colorHash += vcallsign.charCodeAt(i);
             }
 
-            if (wvar.indexColouring) {
-                color_index = balloon_index++ % balloon_colors.length; // Amateur
-            }
-            else if (wvar.nena) {
+            if (wvar.nena) {
                 // All the balloon are red.
                 balloon_colors = ["#ff0000"]
                 color_index = 0;
             }
+            else if (wvar.indexColouring) {
+                balloon_colors = default_balloon_colors;
+                color_index = balloon_index++ % balloon_colors.length; // Amateur
+            }
             else {
+                balloon_colors = default_balloon_colors;
                 color_index = colorHash % balloon_colors.length; // Professional
             }
 
@@ -4330,29 +4415,33 @@ var ajax_inprogress_single_new = false;
 var ajax_positions_first_update_complete = false; // Amateur
 
 function refresh() {
-  if(ajax_inprogress) {
-    clearTimeout(periodical);
-    periodical = setTimeout(refresh, 2000);
-    return;
-  }
-
-  ajax_inprogress = true;
-
-  $("#stText").text("loading |");
-
-  var mode = wvar.mode;
-
-  if (wvar.query) {
-    var data_str = "duration=" + mode + "&payload_callsign=" + encodeURIComponent(wvar.query); // Amateur
-   
-    if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
-        var data_str = "duration=3d&serial=" + encodeURIComponent(wvar.query);
+    if(ajax_inprogress) {
+        clearTimeout(periodical);
+        periodical = setTimeout(refresh, 2000);
+        return;
     }
-    setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
-  } else {
+
+    ajax_inprogress = true;
+
+    if (stText) {
+        stText.innerText = "loading |";
+    }
+
+    var mode = wvar.mode;
     var data_str = "duration=" + mode;
-    setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
-  }
+
+    if (wvar.query) {
+        if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
+            data_str += "&serial=" + wvar.query;
+        }
+        else {
+            data_str += "&payload_callsign=" + wvar.query;
+            setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
+        }
+    }
+    else {
+        setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
+    }
 
   ajax_positions = $.ajax({
     type: "GET",
@@ -4376,7 +4465,7 @@ function refresh() {
       }, 50)
     },
     error: function() {
-        $("#stText").text("poll error |");
+        stText.innerText = "poll error |";
         document.getElementById("timeperiod").disabled = false; // Amateur Only
         ajax_inprogress = false;
     },
@@ -4414,80 +4503,6 @@ function refresh() {
   });
 }
 
-function refreshSingle(serial) { // Amateur Only 
-    if(ajax_inprogress_single) {
-        clearTimeout(periodical_focus);
-        periodical_focus = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-  
-    ajax_inprogress_single = true;
-
-    $("#stText").text("loading |");
-  
-    var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
-  
-    ajax_positions_single = $.ajax({
-      type: "GET",
-      url: data_url,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-        $("#stText").text("");
-      },
-      error: function() {
-        $("#stText").text("error |");
-        ajax_inprogress_single = false;
-        document.getElementById("timeperiod").disabled = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus);
-          ajax_inprogress_single = false;
-          document.getElementById("timeperiod").disabled = false;
-      }
-    });
-}
-
-function refreshSingleNew(serial) {
-    if(ajax_inprogress_single_new) {
-        clearTimeout(periodical_focus_new);
-        periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-
-    if (serial.includes("_chase")) {
-        if (!offline.get("opt_hide_chase")) {
-            refreshNewReceivers(false, serial.replace("_chase", ""));
-        }
-        return;
-    }
-  
-    ajax_inprogress_single_new = true;
-
-    // Only request backlog data from the current time period.
-    var mode = wvar.mode;
-    var data_str = "duration=" + mode + "&payload_callsign=" + serial;
-
-
-    ajax_positions_single_new = $.ajax({
-      type: "GET",
-      url: newdata_url,
-      data: data_str,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-      },
-      error: function() {
-        ajax_inprogress_single_new = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus_new);
-          ajax_inprogress_single_new = false;
-      }
-    });
-}
 
 live_data_buffer = {positions:{position:[]}}
 function liveData() {
@@ -4534,16 +4549,16 @@ function liveData() {
         }
 
         clientConnected = true;
-        $("#stText").text("websocket |");
+        stText.innerText = "websocket |";
     };
 
     function connectionError(error) {
-        $("#stText").text("conn. error |");
+        stText.innerText = "conn. error |";
         clientConnected = false;
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         refresh();
     };
@@ -4552,9 +4567,9 @@ function liveData() {
         if (responseObject.errorCode !== 0) {
             clientConnected = false;
             clientActive = false;
-            if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-                document.getElementById("stTimer").classList.add('friendly-dtime');
-                $("#updatedText").text(" Updated: ");
+            if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+                stTimer.classList.add('friendly-dtime');
+                updatedText.innerText = " Updated: ";
             }
             refresh();
         }
@@ -4565,16 +4580,16 @@ function liveData() {
         setTimeout(function(){
             messageRate -= 1;
           }, (1000 * messageRateAverage));
-        if ( document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.remove('friendly-dtime');
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.remove('friendly-dtime');
         }
         var tracking_sondes = clientTopic.length;
         if (clientTopic[0] = "sondes-new/#"){ // need to subtract one if we are subbed to the slow feed // Only in Professional
             tracking_sondes = tracking_sondes - 1;
         }
 
-        $("#stTimer").text(Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes");
-        $("#updatedText").text(" ");
+        stTimer.innerText = Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes";
+        updatedText.innerText = " ";
         try {
             if (clientActive) {
                 if(message.topic.startsWith("amateur-listener") || message.topic.startsWith("listener")){
@@ -4648,7 +4663,7 @@ function liveData() {
                         var test = formatData(frame, true); // Amateur didn't have 2nd parameter
                         if (clientActive) {
                             live_data_buffer.positions.position.push.apply(live_data_buffer.positions.position,test.positions.position)
-                            $("#stText").text("websocket |");
+                            stText.innerText = "websocket |";
                         }
                     }
                 }
@@ -4671,7 +4686,7 @@ setInterval(function(){
 // Event listener to update on page resume from suspend.
 document.addEventListener('resume', refresh);
 
-function refreshSingle(serial) { // Only in Professional
+function refreshSingle(serial) {
     if(ajax_inprogress_single) {
         clearTimeout(periodical_focus);
         periodical_focus = setTimeout(refreshSingle, 2000, serial);
@@ -4680,7 +4695,7 @@ function refreshSingle(serial) { // Only in Professional
   
     ajax_inprogress_single = true;
 
-    $("#stText").text("loading |");
+    stText.innerText = "loading |";
   
     var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
   
@@ -4700,17 +4715,19 @@ function refreshSingle(serial) { // Only in Professional
         }, 50)
       },
       error: function() {
-        $("#stText").text("error |");
+        stText.innerText = "error |";
         ajax_inprogress_single = false;
+        document.getElementById("timeperiod").disabled = false;
       },
       complete: function(request, textStatus) {
           clearTimeout(periodical_focus);
           ajax_inprogress_single = false;
+          document.getElementById("timeperiod").disabled = false;
       }
     });
 }
 
-function refreshSingleNew(serial) { // Only in Professional
+function refreshSingleNew(serial) {
     if(ajax_inprogress_single_new) {
         clearTimeout(periodical_focus_new);
         periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
@@ -4725,11 +4742,15 @@ function refreshSingleNew(serial) { // Only in Professional
     }
   
     ajax_inprogress_single_new = true;
+
+    // Only request backlog data from the current time period.
+    var mode = wvar.mode;
+    var data_str = "duration=" + mode;
     
     if (isProfessional()) {
-        var data_str = "duration=3d&serial=" + serial;
+        data_str += "&serial=" + serial;
     } else {
-        var data_str = "duration=3d&payload_callsign=" + serial;
+        data_str += "&payload_callsign=" + serial;
     }
 
     var xhr = new XMLHttpRequest();
@@ -4989,7 +5010,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#CD7F32",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze receiverInfoBox" }).setContent(receiver.description);
         } else if (pledges[receiver.name].icon == "silver") {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -4997,7 +5018,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#C0C0C0",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver receiverInfoBox" }).setContent(receiver.description);
         } else {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -5005,7 +5026,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#FFD700",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold receiverInfoBox" }).setContent(receiver.description);
         };
     } else {
         receiver.marker = new L.CircleMarker(latlng, {
@@ -5014,7 +5035,7 @@ function updateReceiverMarker(receiver) {
             fillOpacity: 0.6,
             color: "#008000",
         });
-        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false }).setContent(receiver.description);
+        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "receiverInfoBox"}).setContent(receiver.description);
     }
     
     receiver.marker.bindPopup(receiver.infobox);

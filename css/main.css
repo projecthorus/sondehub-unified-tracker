@@ -207,6 +207,7 @@ header > div {
     padding: 0;
     height: 100%;
     width: 100%;
+    transition: height 0.5s;
 }
 #main {
     float: left;
@@ -720,7 +721,7 @@ header .search form input[type='submit'] {
     text-shadow: -1px 0 white, 0 1px white, 1px 0 white, 0 -1px white;
 }
 
-.leaflet-popup-content { /* hack to unset the width leaflet appends to the element*/
+.receiverInfoBox .leaflet-popup-content { /* hack to unset the width leaflet appends to the element*/
   width: fit-content !important;
   text-wrap: nowrap;
 }
@@ -784,7 +785,7 @@ header .search form input[type='submit'] {
     height: 256.5px !important;
 }
 
-@media only screen and (min-width: 900px) {
+@media only screen and (min-width: 901px) {
     .flatpage {
         float: right;
         position: relative;
