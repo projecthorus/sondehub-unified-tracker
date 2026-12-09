@@ -886,20 +886,29 @@ $(window).ready(function() {
         // the button pans the map to the user current location
         //if(is_mobile && !wvar.enabled) $("[function=chasecar]").show();
         // Enable the chase-car option for all browsers, not just mobile ones.
-        $("[function=chasecar]").show();
-        $("#locate-me,#app_name").attr('style','').click(function() {
-            if(currentPosition) {
-                // disable following of vehicles
-                stopFollow();
-                // open map
-                $('.nav [function=home]').click();
-                // pan map to our current location
-                map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
-            } else {
-                alert("No position available");
-            }
-        });
 
+        unhideQuerySelector('[function=chasecar]');
+        ["locate-me","app_name"].forEach(id => {
+            element = document.getElementById(id);
+            element.style = '';
+
+            element.addEventListener("click", (event) => {
+                if(currentPosition) {
+                    // disable following of vehicles
+                    stopFollow();
+                    
+                    // open map
+                    hideQuerySelectorAll('.flatpage');
+                    wvar.box = null;
+                    checkSize();
+
+                    // pan map to our current location
+                    map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
+                } else {
+                    alert("No position available");
+                }
+            });
+        });
         navigator.geolocation.getCurrentPosition(positionUpdateHandle);
 
         if(navigator.geolocation){
