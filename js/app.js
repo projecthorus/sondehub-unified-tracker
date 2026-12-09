@@ -68,6 +68,14 @@ function switchOff(element) {
     element.classList.add('off');
 }
 
+// Active
+function addActive(element) {
+    element.classList.add('active');
+}
+function removeActive(element) {
+    element.classList.remove('active');
+}
+
 function switchPresent(element){
     element.classList.remove('past');
     element.classList.add('present');
@@ -585,31 +593,47 @@ $(window).ready(function() {
     // resize elements if needed
     checkSize();
 
+    var graphOpen = function() {
+        var mapE = document.getElementById("map");
+        var graphE = document.getElementById("telemetry_graph");
+        var h = mapE.offsetHeight;
 
-    $('#telemetry_graph').on('click', '.graph_label', function() {
-        var e = $(this), h;
-        if(e.hasClass('active')) {
-            e.removeClass('active');
-            h = $('#map').height() + $('#telemetry_graph').height();
+        if (e.classList.contains("active")) {
+            removeActive(e);
+            h += graphE.offsetHeight;
 
             plot_open = false;
-        } else {
-            e.addClass('active');
-            h = $('#map').height() - $('#telemetry_graph').height();
+        }
+        else {
+            addActive(e);
+            h -= graphE.offsetHeight;
 
             plot_open = true;
         }
-        $('#map').stop(null,null).animate({'height': h}, function() {
-            if(map) map.invalidateSize();
+        // Cancels all animations on the map
+        mapE.getAnimations().forEach((e) => e.pause());
+        // Sets the height of map to new size
+        mapE.style.height = h + "px";
 
-            if(plot_open &&
-               follow_vehicle !== null &&
-               (follow_vehicle != graph_vehicle || vehicles[follow_vehicle].graph_data_updated)) updateGraph(follow_vehicle, true);
-        });
-    });
+        if (map){
+            map.invalidateSize();
+        }
+
+        if (plot_open &&
+            follow_vehicle !== null &&
+            (follow_vehicle != graph_vehicle || vehicles[follow_vehicle].graph_data_updated)
+        ){
+            updateGraph(follow_vehicle, true);
+        }
+    }
+
+    e = document.querySelector('#telemetry_graph .graph_label');
+    e.addEventListener("click", () => graphOpen());
 
     // expand graph on startup, if nessary
-    if(wvar.graph_expanded) $('#telemetry_graph .graph_label').click();
+    if(wvar.graph_expanded){
+        graphOpen();
+    }
 
     $("#main").on('click','.row .data .vbutton.path', function(event) {
         event.stopPropagation();
@@ -754,7 +778,7 @@ $(window).ready(function() {
         }
     });
 
-// Chase Car
+    // Chase Car
     // remember callsign as a cookie
     callsignbox.addEventListener("keyup", function() {
         callsign = callsignbox.value.trim();
