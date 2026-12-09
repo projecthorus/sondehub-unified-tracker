@@ -444,7 +444,7 @@ var plot_options = {
         mode: "x"
     },
     legend: {
-        show: true,
+        show: false,
         sorted: false,
         position: 'nw',
         noColumns: 1,
@@ -1758,7 +1758,10 @@ function stopFollow(no_data_reset) {
         clearTimeout(periodical_focus_new);
 
         // clear graph
-        if(plot) plot = $.plot(plot_holder, {}, plot_options);
+        if(plot) {
+            plot = $.plot(plot_holder, {}, plot_options);
+            drawLegend();
+        }
         updateGraph(null, true);
 
         // clear LOS lines
@@ -4179,9 +4182,15 @@ function updateGraph(vcallsign, reset_selection) {
 
     var series = vehicles[vcallsign].graph_data;
 
+    // series toggled off in the legend are kept, but not drawn
+    series = series.map(function(s) {
+        return (plot_hidden_series[s.key]) ? $.extend({}, s, {lines: {show: false}}) : s;
+    });
+
     // replot graph, with this vehicle data, and this vehicles yaxes config
     plot = $.plot(plot_holder, series, $.extend(plot_options, {yaxes:vehicles[vcallsign].graph_yaxes}));
     graph_vehicle = follow_vehicle;
+    drawLegend();
 
     vehicles[vcallsign].graph_data_updated = false;
 }
@@ -4281,6 +4290,7 @@ function graphAddPosition(vcallsign, new_data) {
     if(data[i] === undefined) {
         data[i] = {
                     label: "altitude = 0",
+                    key: "altitude",
                     color: '#33B5E5',
                     yaxis: i+1,
                     lines: { show:true, fill: true, fillColor: "rgba(51, 181, 229, 0.1)" },
@@ -4293,6 +4303,7 @@ function graphAddPosition(vcallsign, new_data) {
 
         data[i] = {
                     label: "pred.alt. = 0",
+                    key: "pred.alt",
                     color: '#999999',
                     yaxis: i+1,
                     lines: { show:true, fill: false, },
