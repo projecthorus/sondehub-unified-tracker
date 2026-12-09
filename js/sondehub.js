@@ -4410,80 +4410,6 @@ function refresh() {
   });
 }
 
-function refreshSingle(serial) { // Amateur Only 
-    if(ajax_inprogress_single) {
-        clearTimeout(periodical_focus);
-        periodical_focus = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-  
-    ajax_inprogress_single = true;
-
-    $("#stText").text("loading |");
-  
-    var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
-  
-    ajax_positions_single = $.ajax({
-      type: "GET",
-      url: data_url,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-        $("#stText").text("");
-      },
-      error: function() {
-        $("#stText").text("error |");
-        ajax_inprogress_single = false;
-        document.getElementById("timeperiod").disabled = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus);
-          ajax_inprogress_single = false;
-          document.getElementById("timeperiod").disabled = false;
-      }
-    });
-}
-
-function refreshSingleNew(serial) {
-    if(ajax_inprogress_single_new) {
-        clearTimeout(periodical_focus_new);
-        periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-
-    if (serial.includes("_chase")) {
-        if (!offline.get("opt_hide_chase")) {
-            refreshNewReceivers(false, serial.replace("_chase", ""));
-        }
-        return;
-    }
-  
-    ajax_inprogress_single_new = true;
-
-    // Only request backlog data from the current time period.
-    var mode = wvar.mode;
-    var data_str = "duration=" + mode + "&payload_callsign=" + serial;
-
-
-    ajax_positions_single_new = $.ajax({
-      type: "GET",
-      url: newdata_url,
-      data: data_str,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-      },
-      error: function() {
-        ajax_inprogress_single_new = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus_new);
-          ajax_inprogress_single_new = false;
-      }
-    });
-}
 
 live_data_buffer = {positions:{position:[]}}
 function liveData() {
@@ -4667,7 +4593,7 @@ setInterval(function(){
 // Event listener to update on page resume from suspend.
 document.addEventListener('resume', refresh);
 
-function refreshSingle(serial) { // Only in Professional
+function refreshSingle(serial) {
     if(ajax_inprogress_single) {
         clearTimeout(periodical_focus);
         periodical_focus = setTimeout(refreshSingle, 2000, serial);
@@ -4698,15 +4624,17 @@ function refreshSingle(serial) { // Only in Professional
       error: function() {
         $("#stText").text("error |");
         ajax_inprogress_single = false;
+        document.getElementById("timeperiod").disabled = false;
       },
       complete: function(request, textStatus) {
           clearTimeout(periodical_focus);
           ajax_inprogress_single = false;
+          document.getElementById("timeperiod").disabled = false;
       }
     });
 }
 
-function refreshSingleNew(serial) { // Only in Professional
+function refreshSingleNew(serial) {
     if(ajax_inprogress_single_new) {
         clearTimeout(periodical_focus_new);
         periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
@@ -4721,11 +4649,15 @@ function refreshSingleNew(serial) { // Only in Professional
     }
   
     ajax_inprogress_single_new = true;
+
+    // Only request backlog data from the current time period.
+    var mode = wvar.mode;
+    var data_str = "duration=" + mode;
     
     if (isProfessional()) {
-        var data_str = "duration=3d&serial=" + serial;
+        data_str += "&serial=" + serial;
     } else {
-        var data_str = "duration=3d&payload_callsign=" + serial;
+        data_str += "&payload_callsign=" + serial;
     }
 
     var xhr = new XMLHttpRequest();
