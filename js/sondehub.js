@@ -787,9 +787,9 @@ function clean_refresh(text, force, history_step) {
 
     if (clientActive) {
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (!stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         $("#stText").text("");
     }
@@ -1215,6 +1215,11 @@ function load() {
         });
 
     }, 500);
+
+    // Setting the global variables to be the correct dom element
+    stTimer = document.getElementById("stTimer");
+    updatedText = document.getElementById("updatedText");
+    stText = document.getElementById('stText');
 }
 
 // Amateur Only Mode, for time periods > month
@@ -4334,7 +4339,9 @@ function refresh() {
 
     ajax_inprogress = true;
 
-    $("#stText").text("loading |");
+    if (stText) {
+        stText.innerText = "loading |";
+    }
 
     var mode = wvar.mode;
     var data_str = "duration=" + mode;
@@ -4374,7 +4381,7 @@ function refresh() {
       }, 50)
     },
     error: function() {
-        $("#stText").text("poll error |");
+        stText.innerText = "poll error |";
         document.getElementById("timeperiod").disabled = false; // Amateur Only
         ajax_inprogress = false;
     },
@@ -4458,16 +4465,16 @@ function liveData() {
         }
 
         clientConnected = true;
-        $("#stText").text("websocket |");
+        stText.innerText = "websocket |";
     };
 
     function connectionError(error) {
-        $("#stText").text("conn. error |");
+        stText.innerText = "conn. error |";
         clientConnected = false;
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         refresh();
     };
@@ -4476,9 +4483,9 @@ function liveData() {
         if (responseObject.errorCode !== 0) {
             clientConnected = false;
             clientActive = false;
-            if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-                document.getElementById("stTimer").classList.add('friendly-dtime');
-                $("#updatedText").text(" Updated: ");
+            if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+                stTimer.classList.add('friendly-dtime');
+                updatedText.innerText = " Updated: ";
             }
             refresh();
         }
@@ -4489,16 +4496,16 @@ function liveData() {
         setTimeout(function(){
             messageRate -= 1;
           }, (1000 * messageRateAverage));
-        if ( document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.remove('friendly-dtime');
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.remove('friendly-dtime');
         }
         var tracking_sondes = clientTopic.length;
         if (clientTopic[0] = "sondes-new/#"){ // need to subtract one if we are subbed to the slow feed // Only in Professional
             tracking_sondes = tracking_sondes - 1;
         }
 
-        $("#stTimer").text(Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes");
-        $("#updatedText").text(" ");
+        stTimer.innerText = Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes";
+        updatedText.innerText = " ";
         try {
             if (clientActive) {
                 if(message.topic.startsWith("amateur-listener") || message.topic.startsWith("listener")){
@@ -4572,7 +4579,7 @@ function liveData() {
                         var test = formatData(frame, true); // Amateur didn't have 2nd parameter
                         if (clientActive) {
                             live_data_buffer.positions.position.push.apply(live_data_buffer.positions.position,test.positions.position)
-                            $("#stText").text("websocket |");
+                            stText.innerText = "websocket |";
                         }
                     }
                 }
@@ -4604,7 +4611,7 @@ function refreshSingle(serial) {
   
     ajax_inprogress_single = true;
 
-    $("#stText").text("loading |");
+    stText.innerText = "loading |";
   
     var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
   
@@ -4624,7 +4631,7 @@ function refreshSingle(serial) {
         }, 50)
       },
       error: function() {
-        $("#stText").text("error |");
+        stText.innerText = "error |";
         ajax_inprogress_single = false;
         document.getElementById("timeperiod").disabled = false;
       },

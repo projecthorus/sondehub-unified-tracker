@@ -13,6 +13,8 @@ const chasecarToggle = document.getElementById("sw_chasecar");
 const timebox = document.getElementById('timebox');
 const lookanglesbox = document.getElementById('lookanglesbox');
 
+var stText, updatedText, stTimer; // assigned value when created in sondehub.js > load()
+
 if (isProfessional()) {
     searchbox.setAttribute("placeholder", "Sonde Serial");
 }
