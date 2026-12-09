@@ -584,7 +584,7 @@ var updateTime = function(date) {
     }
 };
 
-$(window).ready(function() {
+window.onload = function() {
     // refresh timebox
     setInterval(function() {
         updateTime(new Date());
@@ -628,8 +628,8 @@ $(window).ready(function() {
         }
     }
 
-    e = telemetry_graph.querySelector('.graph_label');
-    e.addEventListener("click", () => graphOpen());
+    var graph_label = telemetry_graph.querySelector('.graph_label');
+    graph_label.addEventListener("click", () => graphOpen());
 
     // expand graph on startup, if nessary
     if(wvar.graph_expanded){
@@ -1035,7 +1035,7 @@ $(window).ready(function() {
 
         clean_refresh(wvar.mode, true, true);
    });
-});
+}
 
 function check_version(){ // Professional Only
     const updateRequest = new Request("js/version.json");
