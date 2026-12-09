@@ -2319,6 +2319,16 @@ function updateVehicleInfo(vcallsign, newPosition) {
         var data = row.querySelector('.data');
         var header = row.querySelector('.header');
 
+        // hand cursor for dragging the vehicle list
+        // I don't think this is useful. The vehicle drag doesn't work atm. And this seemingly didn't work on the old ones. lol
+        row.addEventListener("mousedown", () => {
+            document.getElementById("main").classList.add("drag");
+        });
+
+        row.addEventListener("mouseup", () => {
+            document.getElementById("main").classList.remove("drag");
+        });
+
         // follow vehicle by clicking on data
         data.addEventListener("click", () => {
             followVehicle(callsign);
