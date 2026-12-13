@@ -263,7 +263,7 @@ function load_hash(no_refresh) {
             // Modulation Filter (Amateur Only)
             case "mo":
                 // load_hash gets called a number of times, including in "callBack", so I can skip setting the modulation filter element if it's null
-                if (modulationFilterElement !== null) {
+                if (modulationFilterElement != null) {
                     modulationFilterElement.value = v;
                     sidebar_update();
                 }

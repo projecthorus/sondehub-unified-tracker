@@ -1220,7 +1220,7 @@ function load() {
     stTimer = document.getElementById("stTimer");
     updatedText = document.getElementById("updatedText");
     stText = document.getElementById('stText');
-    modulationFilterElement = document.getElementById("modulationFilter");
+    modulationFilterElement = document.getElementById("modulationfilter");
 }
 
 // Amateur Only Mode, for time periods > month
