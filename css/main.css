@@ -382,8 +382,7 @@ header .search form input[type='submit'] {
     padding: 0;
     position: relative;
 }
-#main .row .header {
-}
+
 #main .row .data {
     display: none;
     width: calc(100% - 5px);
@@ -508,7 +507,6 @@ header .search form input[type='submit'] {
     width: 280px;
     display: block;
     margin: 5px;
-    vertical-align: middle;
     position: relative;
 }
 .slimContainer .row.info {
