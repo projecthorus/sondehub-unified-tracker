@@ -1951,11 +1951,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
                     vehicle.landing_marker.setLatLng(new L.LatLng(newPosition.data.pred_lat, newPosition.data.pred_lon));
                     // Re-add to map if it's been removed previously.
                     
-                    // Amateur
-                    // if (vehicle.landing_marker_enabled == false){
-                    //     vehicle.landing_marker.addTo(map);
-                    //     vehicle.landing_marker_enabled = true;
-                    // }
                     if (vehicle.landing_marker.getMap() == null){ // Professional
                         map.addLayer(vehicle.landing_marker);
                     }
@@ -1963,8 +1958,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
                     // Balloon has landed, so hide the marker.
                     // Should we do this? Can we re-add it safely?
                     map.removeLayer(vehicle.landing_marker); // Professional
-                    // vehicle.landing_marker.remove(); // Amateur
-                    // vehicle.landing_marker_enabled = false; // Amateur
                 }
             } else{
                 // Landing marker has not been initialised yet.
