@@ -524,6 +524,9 @@ header .search form input[type='submit'] {
 .slimContainer .row > span.r {
     float: right;
 }
+.slimContainer a.sponsor img {
+    max-width: 200px;
+}
 
 /* iOS styled switch buttons
  */
@@ -794,6 +797,13 @@ header .search form input[type='submit'] {
         box-shadow: 2px 0px 8px 0px #555;
         overflow-x: hidden;
         z-index: 3;
+    }
+}
+
+@media only screen and (max-width: 900px) {
+    .slimContainer {
+        margin: 20px 20px;
+        width: auto;
     }
 }
 
