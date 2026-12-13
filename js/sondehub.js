@@ -1471,9 +1471,9 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
         xdataFound = true;
     }
 
-    if (isProfessional()) {
-        for(var key in data) {
-            if ((key === "frequency" && txFreq) || (key === "xdata" && xdataFound)) {
+    for (var field in keyOrder) {
+        if (keyOrder[field] in data) {
+            if ((keyOrder[field] === "frequency" && txFreq) || (keyOrder[field] === "xdata" && xdataFound)) {
 
             }
             else {
@@ -1482,30 +1482,21 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
                 } else {
                     key_age = current_timestamp;
                 }
-                array.push([key, data[key], key_age]);
+                array.push([keyOrder[field], data[keyOrder[field]]]);
+                tempArray.push(keyOrder[field]);
             }
         }
     }
-    else if (isAmateur()) {
-        for (var field in keyOrder) {
-            if (keyOrder[field] in data) {
-                if (keyOrder[field] === "frequency" && txFreq) {
+    for (var key in data) {
+        if ((key === "frequency" && txFreq) || (key === "xdata" && xdataFound)) {
 
-                }
-                else {
-                    array.push([keyOrder[field], data[keyOrder[field]]]);
-                    tempArray.push(keyOrder[field]);
-                }
-            }
         }
-
-        for (var key in data) {
-            if (!tempArray.includes(key)) {
-                array.push([key, data[key]]);
-                tempArray.push(key);
-            }
+        else if (!tempArray.includes(key)) {
+            array.push([key, data[key]]);
+            tempArray.push(key);
         }
     }
+
     for(var i = 0, ii = array.length; i < ii; i++) {
       var k = array[i][0]; // key
       var v = array[i][1]; // value
@@ -1548,20 +1539,18 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
               v = "Unknown";
           }
         }
-        if (isProfessional()) {
-            // Round frequency data
-            if(k === "frequency"){
-                v = v.toFixed(3);
-            }
+        // Round frequency data
+        if(k === "frequency"){
+            v = v.toFixed(3);
+        }
 
-            // Check if data is considered to be 'old'
-            // Need to think about how to style old data.
-            // Maybe make the text grey?
-            // At what point should we consider the data to be old?
-            if (ka < (current_timestamp - 20000)){
-                ka_age = (current_timestamp - ka)/1000;
-                name += " (" + ka_age.toFixed(0) + "s old)" ;
-            }
+        // Check if data is considered to be 'old'
+        // Need to think about how to style old data.
+        // Maybe make the text grey?
+        // At what point should we consider the data to be old?
+        if (ka < (current_timestamp - 20000)){
+            ka_age = (current_timestamp - ka)/1000;
+            name += " (" + ka_age.toFixed(0) + "s old)" ;
         }
 
       if(typeof alternative == 'boolean' && alternative) {
@@ -1840,19 +1829,16 @@ function updateVehicleInfo(vcallsign, newPosition) {
     // so the newPosition argument is kind of redundant, we could just extract curr_position and use that.
     var vehicle = vehicles[vcallsign];
 
-    if (isProfessional()) {
-        // Update data fields only if they are newer than whats already in the store.
-        for (var data_field_name in newPosition.data){
+    // Update data fields only if they are newer than whats already in the store.
+    for (var data_field_name in newPosition.data){
+        if(!vehicle.data_fields_age.hasOwnProperty(data_field_name)){
+            // Haven't seen this field name before, add it to the age object.
+            vehicle.data_fields_age[data_field_name] = 0;
+        }
 
-            if(!vehicle.data_fields_age.hasOwnProperty(data_field_name)){
-                // Haven't seen this field name before, add it to the age object.
-                vehicle.data_fields_age[data_field_name] = 0;
-            }
-
-            if(newPosition.gps_timestamp > vehicle.data_fields_age[data_field_name]){
-                vehicle.data_fields[data_field_name] = newPosition.data[data_field_name];
-                vehicle.data_fields_age[data_field_name] = newPosition.gps_timestamp;
-            }
+        if(newPosition.gps_timestamp > vehicle.data_fields_age[data_field_name]){
+            vehicle.data_fields[data_field_name] = newPosition.data[data_field_name];
+            vehicle.data_fields_age[data_field_name] = newPosition.gps_timestamp;
         }
     }
 
