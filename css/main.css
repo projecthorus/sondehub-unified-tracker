@@ -287,12 +287,6 @@ header .search form input[type='submit'] {
     cursor: url('../img/openhand.cur'), row-resize;
 }
 
-#main.drag,
-#main.drag .data,
-#main.drag .header {
-    cursor: url('../img/closedhand.cur'), row-resize;
-}
-
 #main .header {
     height: 20px;
     padding: 10px;
