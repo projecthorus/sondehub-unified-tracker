@@ -2002,22 +2002,19 @@ function updateVehicleInfo(vcallsign, newPosition) {
             $('.landscape').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
         }
 
-        // Professional had this if else block here, amateur has it something further along
-        //   } else if(elm.attr('data-vcallsign') === undefined) {
-        //     elm.attr('data-vcallsign', vcallsign);
-        //   }
-
-        if (offline.get('opt_selective_sidebar')) {
-            if (map.getBounds().contains(vehicles[vcallsign].marker.getLatLng())) {
-                $("#main .vehicle"+vehicle.uuid).show();
-            } else {
-                $("#main .vehicle"+vehicle.uuid).hide();
-            }
-        }
-
-    } else if(elm.attr('data-vcallsign') === undefined) { // Amateur location. Clearly one of the 2 placements is a bug
+    // Professional had this if else block here, amateur has it something further along
+    } else if(elm.attr('data-vcallsign') === undefined) {
         elm.attr('data-vcallsign', vcallsign);
     }
+
+    if (offline.get('opt_selective_sidebar')) {
+        if (map.getBounds().contains(vehicles[vcallsign].marker.getLatLng())) {
+            $("#main .vehicle"+vehicle.uuid).show();
+        } else {
+            $("#main .vehicle"+vehicle.uuid).hide();
+        }
+    }
+
 
     // decides how to display the horizonal speed
     var imp = offline.get('opt_imperial'), hrate_text;
