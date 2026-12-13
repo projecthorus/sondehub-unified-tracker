@@ -1870,451 +1870,451 @@ function updateVehicleInfo(vcallsign, newPosition) {
         var latlng = new L.LatLng(newPosition.gps_lat, newPosition.gps_lon);
     }
 
-  // update position
-  if(vehicle.marker_shadow) {
-      vehicle.marker_shadow.setLatLng(latlng);
-  }
-  vehicle.marker.setLatLng(latlng);
-
-  if(!!vehicle.marker.setCourse) {
-    if (vehicle.curr_position.gps_heading && vehicle.marker.rotated) {
-        vehicle.marker.setCourse((vehicle.curr_position.gps_heading !== "") ? parseInt(vehicle.curr_position.gps_heading) : 90);
+    // update position
+    if(vehicle.marker_shadow) {
+        vehicle.marker_shadow.setLatLng(latlng);
     }
-  } 
+    vehicle.marker.setLatLng(latlng);
 
-  // update horizon circles and icon
-  if(vehicle.vehicle_type == "balloon") {
-    //updateAltitude(vcallsign);
-    var horizon_km = Math.sqrt(12.756 * newPosition.gps_alt);
-    if (!isNaN(horizon_km)) {
-        vehicle.horizon_circle.setRadius(Math.round(horizon_km)*1000);
-        vehicle.horizon_circle.setLatLng(latlng);
-
-        horizon_circle_title_icon = new L.DivIcon({
-            className: "horizon_circle_title",
-            html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 0, 255);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(horizon_km) + 'km</span>'
-        });
-
-        vehicle.horizon_circle_title.setIcon(horizon_circle_title_icon);
-    }
-
-    if(vehicle.subhorizon_circle) {
-        // see: http://ukhas.org.uk/communication:lineofsight
-        var el = 5.0; // elevation above horizon
-        var h = parseFloat(newPosition.gps_alt); // height above ground
-
-        var elva = el * DEG_TO_RAD;
-        var slant = EARTH_RADIUS*(Math.cos(Math.PI/2+elva)+Math.sqrt(Math.pow(Math.cos(Math.PI/2+elva),2)+h*(2*EARTH_RADIUS+h)/Math.pow(EARTH_RADIUS,2)));
-        var subhorizon_km = Math.acos((Math.pow(EARTH_RADIUS,2)+Math.pow(EARTH_RADIUS+h,2)-Math.pow(slant,2))/(2*EARTH_RADIUS*(EARTH_RADIUS+h)))*EARTH_RADIUS;
-
-        vehicle.subhorizon_circle.setRadius(Math.round(subhorizon_km));
-        vehicle.subhorizon_circle.setLatLng(latlng);
-
-        subhorizon_circle_title_icon = new L.DivIcon({
-            className: "subhorizon_circle_title",
-            html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 255, 0);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(subhorizon_km/1000) + 'km</span>'
-        });
-
-        vehicle.subhorizon_circle_title.setIcon(subhorizon_circle_title_icon);
-    }
-
-    // indicates whenever a payload has landed
-    // Ideally we'd be using some kind of ground level check for this.
-    // We might be able to pull out an estimate of landing ground level from the last position in the latest prediction?
-    var landed = (
-                     vehicle.max_alt > 1500 &&      // if it has gone up
-                     vehicle.ascent_rate < 1.0 &&   // and has low/negative ascent_rate, aka is descending
-                     newPosition.gps_alt < 350      // and is under 350 meters altitude
-                 ) || (                             // or
-                     newPosition.gps_alt < 600 &&   // under 600m and has no position update for more than 30 minutes
-                     //(new Date().getTime() - convert_time(newPosition.gps_time)) > 1800000
-                     (new Date().getTime() - newPosition.gps_timestamp) > 1800000 // Amateur had `gps_time` instead of timestamp. not sure if that's a bug.
-                 );
-
-    if(landed) {
-        vehicle.marker.setMode("landed");
-    } else if(vehicle.ascent_rate > -1.5) {
-        // Was -3.0 m/s, but this doesn't catch some slowly descending sonded under larger parachutes.
-        // Now trying -1.5 m/s        (Amateur was still on -3.0 m/s)
-        vehicle.marker.setMode("balloon");
-    } else {
-        vehicle.marker.setMode("parachute");
-    }
-
-    // Update landing marker if data is available
-    if (newPosition.data.hasOwnProperty("pred_lat") && newPosition.data.hasOwnProperty("pred_lon")){
-        // Landing prediction data exists..
-        if (vehicle.landing_marker !== null){
-            // We already have a marker initialized.
-            if(newPosition.gps_alt > 350){
-                // Balloon is still in flight, so update the marker.
-                vehicle.landing_marker.setLatLng(new L.LatLng(newPosition.data.pred_lat, newPosition.data.pred_lon));
-                // Re-add to map if it's been removed previously.
-                
-                // Amateur
-                // if (vehicle.landing_marker_enabled == false){
-                //     vehicle.landing_marker.addTo(map);
-                //     vehicle.landing_marker_enabled = true;
-                // }
-                if (vehicle.landing_marker.getMap() == null){ // Professional
-                    map.addLayer(vehicle.landing_marker);
-                }
-            }else{
-                // Balloon has landed, so hide the marker.
-                // Should we do this? Can we re-add it safely?
-                map.removeLayer(vehicle.landing_marker); // Professional
-                // vehicle.landing_marker.remove(); // Amateur
-                // vehicle.landing_marker_enabled = false; // Amateur
-            }
-        } else{
-            // Landing marker has not been initialised yet.
-            if((newPosition.data.pred_lat !== 0.0) && (newPosition.data.pred_lon !== 0.0)){
-
-                landing_image_src = host_url + markers_url + "balloon-xmark.png";
-                landing_image_src_size = [48,38];
-                landing_image_src_offset = [0,-38];
-
-                latlngs = new L.latLng(newPosition.data.pred_lat, newPosition.data.pred_lon);
-
-                landing_icon = new L.icon({
-                    iconUrl: landing_image_src,
-                    iconSize: landing_image_src_size,
-                    iconAnchor: [24, 18],
-                });
-
-                landing_marker = new L.Marker(latlngs, {
-                    zIndexOffset: Z_CAR,
-                    icon: landing_icon,
-                    title: vcallsign + " Onboard Landing Prediction",
-                })//.addTo(map); // addTo(Map) was commented out in Professional
-
-                // Add the marker to the vehicle object.
-                vehicle.landing_marker = landing_marker;
-                vehicle.landing_marker_enabled = true; // Amateur
-            }
-
+    if(!!vehicle.marker.setCourse) {
+        if (vehicle.curr_position.gps_heading && vehicle.marker.rotated) {
+            vehicle.marker.setCourse((vehicle.curr_position.gps_heading !== "") ? parseInt(vehicle.curr_position.gps_heading) : 90);
         }
-    }
-  }
+    } 
 
-  var image = vehicle.image_src;
-  var elm = $('.vehicle' + vehicle.uuid);
+    // update horizon circles and icon
+    if(vehicle.vehicle_type == "balloon") {
+        //updateAltitude(vcallsign);
+        var horizon_km = Math.sqrt(12.756 * newPosition.gps_alt);
+        if (!isNaN(horizon_km)) {
+            vehicle.horizon_circle.setRadius(Math.round(horizon_km)*1000);
+            vehicle.horizon_circle.setLatLng(latlng);
 
-  // if the vehicle doesn't exist in the list
-  // style="top:80px"
-  // if (vehicle["vehicle_type"] == "car") {
-  if (elm.length === 0) {
-    if (vehicle.vehicle_type!="car") { // Amateur didn't have vehicle uuid
-        $('.portrait').prepend('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-        $('.landscape').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-    } else {
-        $('.portrait').append('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-        $('.landscape').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-    }
+            horizon_circle_title_icon = new L.DivIcon({
+                className: "horizon_circle_title",
+                html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 0, 255);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(horizon_km) + 'km</span>'
+            });
 
-    // Professional had this if else block here, amateur has it something further along
-    //   } else if(elm.attr('data-vcallsign') === undefined) {
-    //     elm.attr('data-vcallsign', vcallsign);
-    //   }
+            vehicle.horizon_circle_title.setIcon(horizon_circle_title_icon);
+        }
 
-    if (offline.get('opt_selective_sidebar')) {
-        if (map.getBounds().contains(vehicles[vcallsign].marker.getLatLng())) {
-            $("#main .vehicle"+vehicle.uuid).show();
+        if(vehicle.subhorizon_circle) {
+            // see: http://ukhas.org.uk/communication:lineofsight
+            var el = 5.0; // elevation above horizon
+            var h = parseFloat(newPosition.gps_alt); // height above ground
+
+            var elva = el * DEG_TO_RAD;
+            var slant = EARTH_RADIUS*(Math.cos(Math.PI/2+elva)+Math.sqrt(Math.pow(Math.cos(Math.PI/2+elva),2)+h*(2*EARTH_RADIUS+h)/Math.pow(EARTH_RADIUS,2)));
+            var subhorizon_km = Math.acos((Math.pow(EARTH_RADIUS,2)+Math.pow(EARTH_RADIUS+h,2)-Math.pow(slant,2))/(2*EARTH_RADIUS*(EARTH_RADIUS+h)))*EARTH_RADIUS;
+
+            vehicle.subhorizon_circle.setRadius(Math.round(subhorizon_km));
+            vehicle.subhorizon_circle.setLatLng(latlng);
+
+            subhorizon_circle_title_icon = new L.DivIcon({
+                className: "subhorizon_circle_title",
+                html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 255, 0);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(subhorizon_km/1000) + 'km</span>'
+            });
+
+            vehicle.subhorizon_circle_title.setIcon(subhorizon_circle_title_icon);
+        }
+
+        // indicates whenever a payload has landed
+        // Ideally we'd be using some kind of ground level check for this.
+        // We might be able to pull out an estimate of landing ground level from the last position in the latest prediction?
+        var landed = (
+                        vehicle.max_alt > 1500 &&      // if it has gone up
+                        vehicle.ascent_rate < 1.0 &&   // and has low/negative ascent_rate, aka is descending
+                        newPosition.gps_alt < 350      // and is under 350 meters altitude
+                    ) || (                             // or
+                        newPosition.gps_alt < 600 &&   // under 600m and has no position update for more than 30 minutes
+                        //(new Date().getTime() - convert_time(newPosition.gps_time)) > 1800000
+                        (new Date().getTime() - newPosition.gps_timestamp) > 1800000 // Amateur had `gps_time` instead of timestamp. not sure if that's a bug.
+                    );
+
+        if(landed) {
+            vehicle.marker.setMode("landed");
+        } else if(vehicle.ascent_rate > -1.5) {
+            // Was -3.0 m/s, but this doesn't catch some slowly descending sonded under larger parachutes.
+            // Now trying -1.5 m/s        (Amateur was still on -3.0 m/s)
+            vehicle.marker.setMode("balloon");
         } else {
-            $("#main .vehicle"+vehicle.uuid).hide();
+            vehicle.marker.setMode("parachute");
+        }
+
+        // Update landing marker if data is available
+        if (newPosition.data.hasOwnProperty("pred_lat") && newPosition.data.hasOwnProperty("pred_lon")){
+            // Landing prediction data exists..
+            if (vehicle.landing_marker !== null){
+                // We already have a marker initialized.
+                if(newPosition.gps_alt > 350){
+                    // Balloon is still in flight, so update the marker.
+                    vehicle.landing_marker.setLatLng(new L.LatLng(newPosition.data.pred_lat, newPosition.data.pred_lon));
+                    // Re-add to map if it's been removed previously.
+                    
+                    // Amateur
+                    // if (vehicle.landing_marker_enabled == false){
+                    //     vehicle.landing_marker.addTo(map);
+                    //     vehicle.landing_marker_enabled = true;
+                    // }
+                    if (vehicle.landing_marker.getMap() == null){ // Professional
+                        map.addLayer(vehicle.landing_marker);
+                    }
+                }else{
+                    // Balloon has landed, so hide the marker.
+                    // Should we do this? Can we re-add it safely?
+                    map.removeLayer(vehicle.landing_marker); // Professional
+                    // vehicle.landing_marker.remove(); // Amateur
+                    // vehicle.landing_marker_enabled = false; // Amateur
+                }
+            } else{
+                // Landing marker has not been initialised yet.
+                if((newPosition.data.pred_lat !== 0.0) && (newPosition.data.pred_lon !== 0.0)){
+
+                    landing_image_src = host_url + markers_url + "balloon-xmark.png";
+                    landing_image_src_size = [48,38];
+                    landing_image_src_offset = [0,-38];
+
+                    latlngs = new L.latLng(newPosition.data.pred_lat, newPosition.data.pred_lon);
+
+                    landing_icon = new L.icon({
+                        iconUrl: landing_image_src,
+                        iconSize: landing_image_src_size,
+                        iconAnchor: [24, 18],
+                    });
+
+                    landing_marker = new L.Marker(latlngs, {
+                        zIndexOffset: Z_CAR,
+                        icon: landing_icon,
+                        title: vcallsign + " Onboard Landing Prediction",
+                    })//.addTo(map); // addTo(Map) was commented out in Professional
+
+                    // Add the marker to the vehicle object.
+                    vehicle.landing_marker = landing_marker;
+                    vehicle.landing_marker_enabled = true; // Amateur
+                }
+
+            }
         }
     }
 
-  } else if(elm.attr('data-vcallsign') === undefined) { // Amateur location. Clearly one of the 2 placements is a bug
-    elm.attr('data-vcallsign', vcallsign);
-  }
+    var image = vehicle.image_src;
+    var elm = $('.vehicle' + vehicle.uuid);
 
-  // decides how to display the horizonal speed
-  var imp = offline.get('opt_imperial'), hrate_text;
-  var ascent_text = imp ? (vehicle.ascent_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.ascent_rate.toFixed(1) + ' m/s';
-  if (offline.get('opt_haxis_hours')) {
-          hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
-  } else {
-          hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
-  }
+    // if the vehicle doesn't exist in the list
+    // style="top:80px"
+    // if (vehicle["vehicle_type"] == "car") {
+    if (elm.length === 0) {
+        if (vehicle.vehicle_type!="car") { // Amateur didn't have vehicle uuid
+            $('.portrait').prepend('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+            $('.landscape').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+        } else {
+            $('.portrait').append('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+            $('.landscape').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+        }
 
-  var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
+        // Professional had this if else block here, amateur has it something further along
+        //   } else if(elm.attr('data-vcallsign') === undefined) {
+        //     elm.attr('data-vcallsign', vcallsign);
+        //   }
 
-  // format altitude strings
-  var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(newPosition.gps_alt)) : parseInt(newPosition.gps_alt)).toLocaleString("us");
-      text_alt     += " " + ((imp) ? 'ft':'m');
-  var text_alt_max  = Number((imp) ? Math.floor(3.2808399 * parseInt(vehicle.max_alt)) : parseInt(vehicle.max_alt)).toLocaleString("us");
-      text_alt_max += " " + ((imp) ? 'ft':'m');
+        if (offline.get('opt_selective_sidebar')) {
+            if (map.getBounds().contains(vehicles[vcallsign].marker.getLatLng())) {
+                $("#main .vehicle"+vehicle.uuid).show();
+            } else {
+                $("#main .vehicle"+vehicle.uuid).hide();
+            }
+        }
 
-
-  // start
-  // TABLE STUFF HERE
-
-  if (newPosition.hasOwnProperty("type")){
-      var sonde_type = newPosition.type + " ";
-  } else {
-      var sonde_type = "";
-  }
-
-  var callsign_list = [];
-
-  var current_time = convert_time(newPosition.server_time)
-
-  for(i in vehicle.receiver_info){
-    if (vehicle.receiver_info[i]["time"] < current_time - 20000) { // Amateur had 15000
-        delete vehicle.receiver_info[i];
+    } else if(elm.attr('data-vcallsign') === undefined) { // Amateur location. Clearly one of the 2 placements is a bug
+        elm.attr('data-vcallsign', vcallsign);
     }
-  }
 
-  function addReceiver(callsign) {
+    // decides how to display the horizonal speed
+    var imp = offline.get('opt_imperial'), hrate_text;
+    var ascent_text = imp ? (vehicle.ascent_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.ascent_rate.toFixed(1) + ' m/s';
+    if (offline.get('opt_haxis_hours')) {
+            hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
+    } else {
+            hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
+    }
+
+    var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
+
+    // format altitude strings
+    var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(newPosition.gps_alt)) : parseInt(newPosition.gps_alt)).toLocaleString("us");
+        text_alt     += " " + ((imp) ? 'ft':'m');
+    var text_alt_max  = Number((imp) ? Math.floor(3.2808399 * parseInt(vehicle.max_alt)) : parseInt(vehicle.max_alt)).toLocaleString("us");
+        text_alt_max += " " + ((imp) ? 'ft':'m');
+
+
+    // start
+    // TABLE STUFF HERE
+
+    if (newPosition.hasOwnProperty("type")){
+        var sonde_type = newPosition.type + " ";
+    } else {
+        var sonde_type = "";
+    }
+
+    var callsign_list = [];
+
+    var current_time = convert_time(newPosition.server_time)
+
     for(i in vehicle.receiver_info){
-        if (vehicle.receiver_info[i]["callsign"] === callsign) {
-            vehicle.receiver_info[i]["time"] = current_time
-            if(newPosition.callsign[callsign].hasOwnProperty('snr')){
-                if(newPosition.callsign[callsign].snr){
-                    vehicle.receiver_info[i].snr = newPosition.callsign[rxcall].snr.toFixed(0)
+        if (vehicle.receiver_info[i]["time"] < current_time - 20000) { // Amateur had 15000
+            delete vehicle.receiver_info[i];
+        }
+    }
+
+    function addReceiver(callsign) {
+        for(i in vehicle.receiver_info){
+            if (vehicle.receiver_info[i]["callsign"] === callsign) {
+                vehicle.receiver_info[i]["time"] = current_time
+                if(newPosition.callsign[callsign].hasOwnProperty('snr')){
+                    if(newPosition.callsign[callsign].snr){
+                        vehicle.receiver_info[i].snr = newPosition.callsign[rxcall].snr.toFixed(0)
+                    }
                 }
-            }
-            if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
-                if(newPosition.callsign[callsign].rssi){
-                    vehicle.receiver_info[i].rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+                if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
+                    if(newPosition.callsign[callsign].rssi){
+                        vehicle.receiver_info[i].rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+                    }
                 }
-            }
-            if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
-                const freq = Number(newPosition.callsign[rxcall].frequency);
-                if(!Number.isNaN(freq)){
-                    vehicle.receiver_info[i].frequency = freq.toFixed(4)
+                if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
+                    const freq = Number(newPosition.callsign[rxcall].frequency);
+                    if(!Number.isNaN(freq)){
+                        vehicle.receiver_info[i].frequency = freq.toFixed(4)
+                    }
                 }
-            }
-            // Amateur Only
-            if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
-                if(newPosition.callsign[callsign].tone_spacing){
-                    vehicle.receiver_info[i].tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+                // Amateur Only
+                if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
+                    if(newPosition.callsign[callsign].tone_spacing){
+                        vehicle.receiver_info[i].tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+                    }
                 }
+                return
             }
-            return
         }
-      }
-    var temp_receiver = {callsign: callsign, time: current_time}
-    if(newPosition.callsign[callsign].hasOwnProperty('snr')){
-        if(newPosition.callsign[callsign].snr){
-            temp_receiver.snr = newPosition.callsign[rxcall].snr.toFixed(0)
+        var temp_receiver = {callsign: callsign, time: current_time}
+        if(newPosition.callsign[callsign].hasOwnProperty('snr')){
+            if(newPosition.callsign[callsign].snr){
+                temp_receiver.snr = newPosition.callsign[rxcall].snr.toFixed(0)
+            }
         }
-    }
-    if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
-        if(newPosition.callsign[callsign].rssi){
-            temp_receiver.rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+        if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
+            if(newPosition.callsign[callsign].rssi){
+                temp_receiver.rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+            }
         }
-    }
-    if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
-        const freq = Number(newPosition.callsign[rxcall].frequency);
-        if(!Number.isNaN(freq)){
-            temp_receiver.frequency = freq.toFixed(4)
+        if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
+            const freq = Number(newPosition.callsign[rxcall].frequency);
+            if(!Number.isNaN(freq)){
+                temp_receiver.frequency = freq.toFixed(4)
+            }
         }
-    }
-    // Amateur Only
-    if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
-        if(newPosition.callsign[callsign].tone_spacing){
-            temp_receiver.tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+        // Amateur Only
+        if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
+            if(newPosition.callsign[callsign].tone_spacing){
+                temp_receiver.tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+            }
         }
-    }
-    vehicle.receiver_info[callsign] = temp_receiver;
-  }
-
-  if($.type(newPosition.callsign) === "string"){
-      // Single callsign entry, as a string (chase cars)
-      callsign_list = newPosition.callsign;
-      num_callsigns = 1;
-  } else {
-    // Multiple callsigns, as an object
-    for(var rxcall in newPosition.callsign){
-        addReceiver(rxcall)
+        vehicle.receiver_info[callsign] = temp_receiver;
     }
 
-    var receiver_list_sorted = Object.keys(vehicle.receiver_info).sort();
+    if($.type(newPosition.callsign) === "string"){
+        // Single callsign entry, as a string (chase cars)
+        callsign_list = newPosition.callsign;
+        num_callsigns = 1;
+    } else {
+        // Multiple callsigns, as an object
+        for(var rxcall in newPosition.callsign){
+            addReceiver(rxcall)
+        }
 
-    for(var receiver_idx in receiver_list_sorted){
-        var receiver = receiver_list_sorted[receiver_idx];
-        _new_call = "- " + vehicle.receiver_info[receiver].callsign;
-        tempFields = [];
-        if(vehicle.receiver_info[receiver].hasOwnProperty('snr')){
-            tempFields.push(vehicle.receiver_info[receiver].snr + " dB");
+        var receiver_list_sorted = Object.keys(vehicle.receiver_info).sort();
+
+        for(var receiver_idx in receiver_list_sorted){
+            var receiver = receiver_list_sorted[receiver_idx];
+            _new_call = "- " + vehicle.receiver_info[receiver].callsign;
+            tempFields = [];
+            if(vehicle.receiver_info[receiver].hasOwnProperty('snr')){
+                tempFields.push(vehicle.receiver_info[receiver].snr + " dB");
+            }
+            if(vehicle.receiver_info[receiver].hasOwnProperty('rssi')){
+                tempFields.push(vehicle.receiver_info[receiver].rssi + " dBm");
+            }
+            if(vehicle.receiver_info[receiver].hasOwnProperty('frequency')){
+                tempFields.push(vehicle.receiver_info[receiver].frequency + " MHz");
+            }
+            // This makes the metadata line a little long.
+            // We probably need to find somewhere else to show the tone spacing metadata.
+            // if(vehicle.receiver_info[receiver].hasOwnProperty('tone_spacing')){
+            //     tempFields.push(vehicle.receiver_info[receiver].tone_spacing + " Hz");
+            // }
+            if(tempFields.length > 0) {
+                _new_call += " (" + tempFields.join(", ") + ")";
+            }
+            callsign_list.push(_new_call); // catch cases where there are no fields
         }
-        if(vehicle.receiver_info[receiver].hasOwnProperty('rssi')){
-            tempFields.push(vehicle.receiver_info[receiver].rssi + " dBm");
-        }
-        if(vehicle.receiver_info[receiver].hasOwnProperty('frequency')){
-            tempFields.push(vehicle.receiver_info[receiver].frequency + " MHz");
-        }
-        // This makes the metadata line a little long.
-        // We probably need to find somewhere else to show the tone spacing metadata.
-        // if(vehicle.receiver_info[receiver].hasOwnProperty('tone_spacing')){
-        //     tempFields.push(vehicle.receiver_info[receiver].tone_spacing + " Hz");
-        // }
-        if(tempFields.length > 0) {
-            _new_call += " (" + tempFields.join(", ") + ")";
-        }
-        callsign_list.push(_new_call); // catch cases where there are no fields
+        num_callsigns = callsign_list.length;
+        callsign_list = callsign_list.join("<br>");
     }
-    num_callsigns = callsign_list.length;
-    callsign_list = callsign_list.join("<br>");
-  }
 
-  if (num_callsigns > 1){
-    num_callsigns = " (" + num_callsigns + ")";
-  } else {
-    num_callsigns = "";
-  }
-
-  var timeNow = new Date();
-  //   var timeSent = convert_time(newPosition.server_time); Professional. 
-  var timeSent = convert_time(newPosition.gps_time); 
-  var timeChosen = null;
-
-  if (timeSent > timeNow) {
-      timeChosen = timeNow.getTime();
-  } else {
-      timeChosen = timeSent;
-  }
-
-  // Generate Grafana Link
-
-  // Use to-time = now, and enable refresh if the data age is < 30 min old.
-  if ((timeNow - timeSent) < (30*60*1000)){
-    var grafana_to_time = "now";
-    var grafana_refresh = "&refresh=1m";
-  } else {
-    var grafana_to_time = vehicle.positions_ts[vehicle.positions_ts.length-1];
-    var grafana_refresh = "";
-  }
-
-  var grafana_base_url = grafana_url;
-
-  // Use the default grafana URL, unless the payload is using APRS.
-  if(vehicle.vehicle_type != "car"){
-    if(vehicle.curr_position.data.hasOwnProperty('modulation')){
-        if(vehicle.curr_position.data.modulation.includes('APRS')){
-            grafana_base_url = grafana_aprs_url;
-        }
-
-        if(vehicle.curr_position.data.modulation.includes('WSPR')){
-            grafana_base_url = grafana_wspr_url;
-        }
-
-        if(vehicle.curr_position.data.modulation.includes('Wenet')){
-            grafana_base_url = grafana_wenet_url;
-        }
+    if (num_callsigns > 1){
+        num_callsigns = " (" + num_callsigns + ")";
+    } else {
+        num_callsigns = "";
     }
-    if(vehicle.curr_position.data.hasOwnProperty('comment')){
-        if(vehicle.curr_position.data.comment.includes('WSPR')){
-            grafana_base_url = grafana_wspr_url;
-        }
+
+    var timeNow = new Date();
+    //   var timeSent = convert_time(newPosition.server_time); Professional. 
+    var timeSent = convert_time(newPosition.gps_time); 
+    var timeChosen = null;
+
+    if (timeSent > timeNow) {
+        timeChosen = timeNow.getTime();
+    } else {
+        timeChosen = timeSent;
     }
-  }
 
-  // Finally generate the URL to use for the 'Plots' button.
-  // I assume Grafana maps uri parameters based on name. If not, here is the problem!!
-  var grafana_dashboard_url = grafana_base_url + "var-Payload=" + vcallsign + "&var-Serial=" + vcallsign + "&from=" + vehicle.positions_ts[0] + "&to=" + grafana_to_time + "&orgId=1" + grafana_refresh;
+    // Generate Grafana Link
 
-  var recovery_url = "https://sondehub.org/found/?serial="
+    // Use to-time = now, and enable refresh if the data age is < 30 min old.
+    if ((timeNow - timeSent) < (30*60*1000)){
+        var grafana_to_time = "now";
+        var grafana_refresh = "&refresh=1m";
+    } else {
+        var grafana_to_time = vehicle.positions_ts[vehicle.positions_ts.length-1];
+        var grafana_refresh = "";
+    }
 
-  // Decide if we should enable the 'Float' button.
-  // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
-  var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
+    var grafana_base_url = grafana_url;
 
-  if(vehicle.vehicle_type != "car"){
-    if(vehicle.curr_position.data.hasOwnProperty('modulation')){
-        if(vehicle.curr_position.data.modulation.includes('WSPR')){
-            float_button_enabled = true;
+    // Use the default grafana URL, unless the payload is using APRS.
+    if(vehicle.vehicle_type != "car"){
+        if(vehicle.curr_position.data.hasOwnProperty('modulation')){
+            if(vehicle.curr_position.data.modulation.includes('APRS')){
+                grafana_base_url = grafana_aprs_url;
+            }
+
+            if(vehicle.curr_position.data.modulation.includes('WSPR')){
+                grafana_base_url = grafana_wspr_url;
+            }
+
+            if(vehicle.curr_position.data.modulation.includes('Wenet')){
+                grafana_base_url = grafana_wenet_url;
+            }
+        }
+        if(vehicle.curr_position.data.hasOwnProperty('comment')){
+            if(vehicle.curr_position.data.comment.includes('WSPR')){
+                grafana_base_url = grafana_wspr_url;
+            }
         }
     }
-    if(vehicle.curr_position.data.hasOwnProperty('comment')){
-        if(vehicle.curr_position.data.comment.includes('WSPR')){
-            float_button_enabled = true;
+
+    // Finally generate the URL to use for the 'Plots' button.
+    // I assume Grafana maps uri parameters based on name. If not, here is the problem!!
+    var grafana_dashboard_url = grafana_base_url + "var-Payload=" + vcallsign + "&var-Serial=" + vcallsign + "&from=" + vehicle.positions_ts[0] + "&to=" + grafana_to_time + "&orgId=1" + grafana_refresh;
+
+    var recovery_url = "https://sondehub.org/found/?serial="
+
+    // Decide if we should enable the 'Float' button.
+    // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
+    var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
+
+    if(vehicle.vehicle_type != "car"){
+        if(vehicle.curr_position.data.hasOwnProperty('modulation')){
+            if(vehicle.curr_position.data.modulation.includes('WSPR')){
+                float_button_enabled = true;
+            }
+        }
+        if(vehicle.curr_position.data.hasOwnProperty('comment')){
+            if(vehicle.curr_position.data.comment.includes('WSPR')){
+                float_button_enabled = true;
+            }
         }
     }
-  }
 
-  //desktop
-  var a = '<div class="header">' +
-            '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
-            '<canvas class="graph"></canvas>' +
-            '<i class="arrow"></i></div>' +
-            '<div class="data">' +
-            '<div class="buttons">' +
-            '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
-            '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
-            ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') + 
-            ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
-            ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '"">Float</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')"">Found</span>' : '') +
-            '</div>' +
-            '<div class="left">' +
-            '<dl>';
-  //mobile
-  var aa = '<div class="header">' +
-            '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
-            '<canvas class="graph"></canvas>' +
-            '<i class="arrow"></i></div>' +
-            '<div class="data">' +
-            '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
-            '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + ' style="top:55px">Path</span>' +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')" style="top:55px">SkewT</span>' : '') +
-            ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')" style="top:85px">Share</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')" style="top:115px">Plots</span>' : '') + 
-            ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '" style="top:145px">Float</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')" style="top:145px">Found</span>' : '') +
-            '<div class="left">' +
-            '<dl>';
-  var b    = '</dl>' +
-           '</div>' + // right
-           '</div>' + // data
-           '';
-  var c    = '<dt class="receivers">Received <i class="friendly-dtime" data-timestamp='+timeChosen+'></i> via' + num_callsigns + ':</dt><dd class="receivers">' +
-           callsign_list + '</dd>';
+    //desktop
+    var a = '<div class="header">' +
+                '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
+                '<canvas class="graph"></canvas>' +
+                '<i class="arrow"></i></div>' +
+                '<div class="data">' +
+                '<div class="buttons">' +
+                '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
+                '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
+                ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') + 
+                ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
+                ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '"">Float</span>' : '') +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')"">Found</span>' : '') +
+                '</div>' +
+                '<div class="left">' +
+                '<dl>';
+    //mobile
+    var aa = '<div class="header">' +
+                '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
+                '<canvas class="graph"></canvas>' +
+                '<i class="arrow"></i></div>' +
+                '<div class="data">' +
+                '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
+                '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + ' style="top:55px">Path</span>' +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')" style="top:55px">SkewT</span>' : '') +
+                ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')" style="top:85px">Share</span>' : '') +
+                ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')" style="top:115px">Plots</span>' : '') + 
+                ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '" style="top:145px">Float</span>' : '') +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')" style="top:145px">Found</span>' : '') +
+                '<div class="left">' +
+                '<dl>';
+    var b    = '</dl>' +
+            '</div>' + // right
+            '</div>' + // data
+            '';
+    var c    = '<dt class="receivers">Received <i class="friendly-dtime" data-timestamp='+timeChosen+'></i> via' + num_callsigns + ':</dt><dd class="receivers">' +
+            callsign_list + '</dd>';
 
-  if(!newPosition.callsign) c = '';
+    if(!newPosition.callsign) c = '';
 
 
-  // mid for portrait
-  var p    = '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
-           '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
-           c +// receivers if any
-           '</dl>' +
-           '</div>' + // left
-           '<div class="right">' +
-           '<dl>' +
-           ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
-           '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
-           '<dt>'+text_alt_max+'</dt><dd>max alt</dd>' +
-           '';
-  // mid for landscape
-  var l    = ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+' '+hrate_text+'</dt><dd>rate v|h</dd>') +
-           '<dt>'+text_alt+' ('+text_alt_max+')</dt><dd>altitude (max)</dd>' +
-           '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
-           '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
-           // Enabling use of the larger data store 
-           // habitat_data(vehicle.data_fields, vehicle.data_fields_age, newPosition.gps_timestamp) + // Professional Only
-           // habitat_data(newPosition.data) + // Amateur Only
-           // newPosition.data seems to always be the same as vehicle.data_fields, except when it's null, and then vehicle.data_fields is an empty object
-           habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
-           c + // receivers if any
-           '';
+    // mid for portrait
+    var p    = '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
+            '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
+            c +// receivers if any
+            '</dl>' +
+            '</div>' + // left
+            '<div class="right">' +
+            '<dl>' +
+            ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
+            '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
+            '<dt>'+text_alt_max+'</dt><dd>max alt</dd>' +
+            '';
+    // mid for landscape
+    var l    = ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+' '+hrate_text+'</dt><dd>rate v|h</dd>') +
+            '<dt>'+text_alt+' ('+text_alt_max+')</dt><dd>altitude (max)</dd>' +
+            '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
+            '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
+            // Enabling use of the larger data store 
+            // habitat_data(vehicle.data_fields, vehicle.data_fields_age, newPosition.gps_timestamp) + // Professional Only
+            // habitat_data(newPosition.data) + // Amateur Only
+            // newPosition.data seems to always be the same as vehicle.data_fields, except when it's null, and then vehicle.data_fields is an empty object
+            habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
+            c + // receivers if any
+            '';
 
-  // update html
-  $('.portrait .vehicle'+vehicle.uuid).html(aa + p + b);
-  $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
+    // update html
+    $('.portrait .vehicle'+vehicle.uuid).html(aa + p + b);
+    $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
 
-  // redraw canvas
-  if (vehicle.graph_data.length) {
-      var can = $('.vehicle'+vehicle.uuid+' .graph');
-      if (vehicle.vehicle_type!="car") {
-        drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-      } else {
-        drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-      }
-  }
+    // redraw canvas
+    if (vehicle.graph_data.length) {
+        var can = $('.vehicle'+vehicle.uuid+' .graph');
+        if (vehicle.vehicle_type!="car") {
+            drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
+        } else {
+            drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
+        }
+    }
 
     var rows = document.querySelectorAll('#main .row.vehicle'+vehicle.uuid);
     rows.forEach((row) => {
@@ -2391,12 +2391,12 @@ function updateVehicleInfo(vcallsign, newPosition) {
             }
         });
     });
-  // mark vehicles as redrawn
-  vehicle.updated = false;
+    // mark vehicles as redrawn
+    vehicle.updated = false;
 
-  sidebar_update(); // In Amateur Only. I don't think it's a bad method for Pro to call.
-  
-  return true;
+    sidebar_update(); // In Amateur Only. I don't think it's a bad method for Pro to call.
+    
+    return true;
 }
 
 // Hysplit stuff is only in Amateur
