@@ -1344,34 +1344,24 @@ function isVehicleFiltered(serial){
 
 function sidebar_update() {
     for (let serial in vehicles) {
-        if (isAmateur()) {
-            // Simplified Amateur vehicle display logic
-            if (offline.get('opt_selective_sidebar')) {
-                if (map.getBounds().contains(vehicles[serial].marker.getLatLng()) && !isVehicleFiltered(serial)) {
-                    addVehicleToMap(serial);
-                } else if (!$("#main .vehicle" + vehicles[serial].uuid).hasClass("follow")) {
-                    removeVehicleFromMap(serial);
-                }
-            } else if (!isVehicleFiltered(serial)) {
-                addVehicleToMap(serial);
-            } else {
-                removeVehicleFromMap(serial);
+        var p = document.getElementById("pv"+vehicles[serial].uuid);
+        var l = document.getElementById("lv"+vehicles[serial].uuid);
+        var state = "block";
+
+        if (offline.get('opt_selective_sidebar')) {
+            if (map.getBounds().contains(vehicles[serial].marker.getLatLng()) && !isVehicleFiltered(serial)) {
+                state = addVehicleToMap(serial);
+            } else if (!$("#main .vehicle" + vehicles[serial].uuid).hasClass("follow")) {
+                state = removeVehicleFromMap(serial);
             }
+        } else if (!isVehicleFiltered(serial)) {
+            state = addVehicleToMap(serial);
+        } else {
+           state = removeVehicleFromMap(serial);
         }
-        else if (isProfessional()) {
-            var p = document.getElementById("pv"+vehicles[serial].uuid)
-            var l = document.getElementById("lv"+vehicles[serial].uuid)
-            var state = "block"
-            if (offline.get('opt_selective_sidebar')) {
-                if (map.getBounds().contains(vehicles[serial].marker.getLatLng())) {
-                    state = "block"
-                } else {
-                    state = "none"
-                }
-            }
-            if (p) { p.style.display=state}
-            if (l) { l.style.display=state }
-        }
+
+        if (p) { p.style.display=state}
+        if (l) { l.style.display=state }
     }
 
     // Show Horizon Lines - Amateur
@@ -1385,17 +1375,16 @@ function sidebar_update() {
 
 // Removed from the vehicle display logic to simply it. Amateur
 function addVehicleToMap(serial) {
-    $("#main .vehicle" + vehicles[serial].uuid).show();
     vehicles[serial].marker.addTo(map);
     if (vehicles[serial].marker_shadow) {
         vehicles[serial].marker_shadow.addTo(map);
     }
     set_polyline_visibility(serial, true);
+    return "block";
 }
 
 // Removed from the vehicle display logic to simply it. Amateur
 function removeVehicleFromMap(serial){
-    $("#main .vehicle" + vehicles[serial].uuid).hide();
     if (vehicles[serial].marker){ 
         map.removeLayer(vehicles[serial].marker);
     }
@@ -1403,6 +1392,7 @@ function removeVehicleFromMap(serial){
         map.removeLayer(vehicles[serial].marker_shadow);
     }
     set_polyline_visibility(serial, false);
+    return "none";
 }
 
 function title_case(s) {
@@ -2023,9 +2013,9 @@ function updateVehicleInfo(vcallsign, newPosition) {
     var imp = offline.get('opt_imperial'), hrate_text;
     var ascent_text = imp ? (vehicle.ascent_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.ascent_rate.toFixed(1) + ' m/s';
     if (offline.get('opt_haxis_hours')) {
-            hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
+        hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
     } else {
-            hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
+        hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
     }
 
     var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
