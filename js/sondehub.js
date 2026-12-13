@@ -2313,7 +2313,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
       }
   }
 
-    rows = document.querySelectorAll('#main .row');
+    var rows = document.querySelectorAll('#main .row.vehicle'+vehicle.uuid);
     rows.forEach((row) => {
         var callsign = row.getAttribute('data-vcallsign');
         var data = row.querySelector('.data');
@@ -2330,7 +2330,8 @@ function updateVehicleInfo(vcallsign, newPosition) {
         });
 
         // follow vehicle by clicking on data
-        data.addEventListener("click", () => {
+        data.addEventListener("click", (event) => {
+            event.stopPropagation();
             followVehicle(callsign);
         });
 
@@ -2369,7 +2370,8 @@ function updateVehicleInfo(vcallsign, newPosition) {
         }
 
         // expand/collapse data when header is clicked
-        header.addEventListener("click", () => {
+        header.addEventListener("click", (event) => {
+            event.stopPropagation();
             if (row.classList.contains('active')) {
                 removeActiveElement(row);
                 // collapse data for selected vehicle
@@ -2383,7 +2385,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 // expand data for selected vehicle
                 addActiveElement(row);
                 unhideElement(header);
-
 
                 // auto scroll when expanding an item
                 if(document.querySelector('.portrait').checkVisibility()) {
