@@ -2153,6 +2153,10 @@ function updateVehicleInfo(vcallsign, newPosition) {
 
     var grafana_base_url = grafana_url;
 
+    // Decide if we should enable the 'Float' button.
+    // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
+    var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
+
     // Use the default grafana URL, unless the payload is using APRS.
     if(vehicle.vehicle_type != "car"){
         if(vehicle.curr_position.data.hasOwnProperty('modulation')){
@@ -2162,6 +2166,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
 
             if(vehicle.curr_position.data.modulation.includes('WSPR')){
                 grafana_base_url = grafana_wspr_url;
+                float_button_enabled = true;
             }
 
             if(vehicle.curr_position.data.modulation.includes('Wenet')){
@@ -2171,6 +2176,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
         if(vehicle.curr_position.data.hasOwnProperty('comment')){
             if(vehicle.curr_position.data.comment.includes('WSPR')){
                 grafana_base_url = grafana_wspr_url;
+                float_button_enabled = true;
             }
         }
     }
@@ -2180,23 +2186,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
     var grafana_dashboard_url = grafana_base_url + "var-Payload=" + vcallsign + "&var-Serial=" + vcallsign + "&from=" + vehicle.positions_ts[0] + "&to=" + grafana_to_time + "&orgId=1" + grafana_refresh;
 
     var recovery_url = "https://sondehub.org/found/?serial="
-
-    // Decide if we should enable the 'Float' button.
-    // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
-    var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
-
-    if(vehicle.vehicle_type != "car"){
-        if(vehicle.curr_position.data.hasOwnProperty('modulation')){
-            if(vehicle.curr_position.data.modulation.includes('WSPR')){
-                float_button_enabled = true;
-            }
-        }
-        if(vehicle.curr_position.data.hasOwnProperty('comment')){
-            if(vehicle.curr_position.data.comment.includes('WSPR')){
-                float_button_enabled = true;
-            }
-        }
-    }
 
     //desktop
     var a = '<div class="header">' +
