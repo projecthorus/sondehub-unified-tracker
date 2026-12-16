@@ -182,7 +182,8 @@ const wvarTemplate = {
     site: 0,
     indexColouring: isAmateur(),
     nena: false,
-    box: ""
+    box: "",
+    modulation: ""
 };
 
 var wvar = structuredClone(wvarTemplate);
@@ -267,6 +268,7 @@ function load_hash(no_refresh) {
                 break;
             // Modulation Filter (Amateur Only)
             case "mo":
+                def.modulation = v;
                 // load_hash gets called a number of times, including in "callBack", so I can skip setting the modulation filter element if it's null
                 if (modulationFilterElement != null) {
                     modulationFilterElement.value = v;

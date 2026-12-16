@@ -1221,6 +1221,10 @@ function load() {
     updatedText = document.getElementById("updatedText");
     stText = document.getElementById('stText');
     modulationFilterElement = document.getElementById("modulationfilter");
+    
+    if (wvar.modulation && wvar.modulation != "all") {
+        modulationFilterElement.value = wvar.modulation;
+    }
 }
 
 // Amateur Only Mode, for time periods > month
