@@ -609,6 +609,7 @@ window.onload = function() {
         var mapE = document.getElementById("map");
         var h = mapE.offsetHeight;
 
+        var e = document.getElementById('telemetry_graph');
         if (e.classList.contains("active")) {
             removeActiveElement(e);
             h += telemetry_graph.offsetHeight;
