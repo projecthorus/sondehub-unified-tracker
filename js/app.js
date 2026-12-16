@@ -307,7 +307,7 @@ function load_hash(no_refresh) {
                 zoomed_in = false;
                 clean_refresh(wvar.mode, true);
             }
-            else if(refocus) {
+            else if (refocus) {
                 removeActiveAll();
                 addActiveQuerySelectorAll(".vehicle"+vehicles[wvar.focus].uuid);
                 followVehicle(wvar.focus, manual_pan, true);
