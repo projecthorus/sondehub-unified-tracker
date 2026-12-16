@@ -391,7 +391,6 @@ header .search form input[type='submit'] {
 }
 #main .row.active .data { 
     display: inline-block; 
-    min-height: 190px; /* Amateur */
 }
 #main .row .data .left,
 #main .row .data .buttons,
@@ -780,6 +779,21 @@ header .search form input[type='submit'] {
     height: 256.5px !important;
 }
 
+#main .row .data .vbutton,
+#main .row .data .sbutton {
+    float: right;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-left: 4px;
+}
+
+#main .data .buttons {
+    float: right;
+    width: calc(15% - 5px);
+    margin-top: 5px;
+    margin-right: 5px;
+}
+
 @media only screen and (min-width: 901px) {
     .flatpage {
         float: right;
@@ -878,19 +892,6 @@ header .search form input[type='submit'] {
         width: calc(80% - 2px);
         margin-left: 2px;
     }
-    #main .data .buttons {
-        float: right;
-        width: calc(15% - 5px);
-        margin-top: 5px;
-        margin-right: 5px;
-    }
-    #main .row .data .vbutton,
-    #main .row .data .sbutton {
-        float: right;
-        margin-top: 4px;
-        margin-right: 4px;
-        margin-left: 4px;
-    }
     #main .data dl > dt {
         color: #000;
         line-height: 11px;
@@ -928,7 +929,6 @@ header .search form input[type='submit'] {
     }
     #main .row .data .vbutton,
     #main .row .data .sbutton {
-        position: absolute;
         right: 5px;
         border: 1px solid #ccc;
     }
@@ -939,7 +939,10 @@ header .search form input[type='submit'] {
     #main .data .right {
         float: right;
         padding-right: 10px;
-        width: 30%;
+        width: 20%;
+    }
+    #main .data .buttons {
+        width: 10%;
     }
     #main .data dl > dt {
         color: #000;
