@@ -74,6 +74,11 @@ function addActiveElement(element) {
     element.classList.add('active');
 }
 
+function addActiveQuerySelectorAll(queryString) {
+    document.querySelectorAll(queryString).forEach((element) => {
+        addActiveElement(element);
+    });
+}
 function addActiveQuerySelector(queryString) {
     addActiveElement(document.querySelector(queryString));
 }
@@ -302,7 +307,7 @@ function load_hash(no_refresh) {
             }
             else if(refocus) {
                 removeActiveAll();
-                addActiveQuerySelector(".vehicle"+vehicles[wvar.focus].uuid).addClass('active');
+                addActiveQuerySelectorAll(".vehicle"+vehicles[wvar.focus].uuid);
                 followVehicle(wvar.focus, manual_pan, true);
             }
         }
