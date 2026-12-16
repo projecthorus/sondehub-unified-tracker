@@ -2335,7 +2335,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 // auto scroll when expanding an item
                 if(document.querySelector('.portrait').checkVisibility()) {
                     var eName = ".portrait" + " ." + row.className.match(/vehicle\d+/)[0];
-                    document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+                    document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
                 }
 
                 // pan to selected vehicle
@@ -3472,8 +3472,12 @@ function addPosition(position) {
             function onClick(e) {
                 _vehicle_id = e.target.options.title;
                 _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
-                $(_vehicle_idname).addClass('active');
-                $(_vehicle_idname + ":visible")[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
+
+                var rows = document.querySelectorAll(_vehicle_idname);
+                rows.forEach((row) => {
+                    row.classList.add('active');
+                    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+                });
                 panTo(vcallsign);
                 clearTimeout(periodical_focus_new);
                 refreshSingleNew(_vehicle_id);
@@ -3544,10 +3548,18 @@ function addPosition(position) {
 
             // Scroll list stuff here.
             function onClick(e) {
-                $(".row.active").removeClass('active');
-                _vehicle_idname = ".vehicle"+vehicles[e.target.options.payload].uuid;
-                $(_vehicle_idname).addClass('active');
-                $(_vehicle_idname + ":visible")[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
+                document.querySelectorAll(".row.active").forEach((row) => {
+                    row.classList.remove('active');
+                })
+                _vehicle_id = e.target.options.payload;
+                _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
+                
+                var rows = document.querySelectorAll(_vehicle_idname);
+                rows.forEach((row) => {
+                    row.classList.add('active');
+                    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+                });
+
                 followVehicle($(_vehicle_idname).attr('data-vcallsign'));
             };
 
@@ -5583,10 +5595,11 @@ function zoom_on_payload() {
     focusVehicle(vcallsign); // Professional ONly
 
     // expand list element
-    $('.vehicle'+target.uuid).addClass('active');
-
-    // scroll list to the expanded element
-    $('.vehicle'+target.uuid)[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
+    var rows = document.querySelector('.vehicle'+target.uuid);
+    rows.forEach((row) => {
+        row.classList.add('active');
+        row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
+    });
 
     zoomed_in = true;
 }
