@@ -1699,7 +1699,7 @@ function focusVehicle(vcallsign, ignoreOpt) {
             }
             vehicle.marker_shadow.setOpacity(opacitySet);
             if(vehicle.horizon_circle){ 
-                 vehicle.horizon_circle.setStyle({opacity:opacitySet * 0.6});
+                vehicle.horizon_circle.setStyle({opacity:opacitySet * 0.6});
             }
             if(vehicle.horizon_circle_title) {
                 vehicle.horizon_circle_title.setOpacity(opacitySet * 0.8); // was 0.6 in other, but I assume that's a mistake
@@ -1708,10 +1708,10 @@ function focusVehicle(vcallsign, ignoreOpt) {
                 vehicle.subhorizon_circle.setStyle({opacity:opacitySet * 0.8});
             }
             if(vehicle.subhorizon_circle_title){
-                 vehicle.subhorizon_circle_title.setOpacity(opacitySet * 0.8);
+                vehicle.subhorizon_circle_title.setOpacity(opacitySet * 0.8);
             }
             for(j in vehicle.polyline) {
-                 vehicle.polyline[j].setStyle({opacity:opacitySet});
+                vehicle.polyline[j].setStyle({opacity:opacitySet});
             }
             if(vehicle.prediction_polyline) {
                 vehicle.prediction_polyline[0].setStyle({opacity:opacitySet * 0.8});
@@ -1777,8 +1777,11 @@ function followVehicle(vcallsign, noPan, force) {
 		vehicles[follow_vehicle].follow = true;
 
         // add target mark
-        $("#main .row.follow").removeClass("follow");
-        $("#main .vehicle"+vehicles[vcallsign].uuid).addClass("follow");
+        document.querySelectorAll("#main .row.follow")
+         .forEach((row) => {
+            row.classList.remove("follow");
+        });
+        document.querySelector("#main .vehicle"+vehicles[vcallsign].uuid).classList.add("follow");
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
@@ -2325,9 +2328,8 @@ function updateVehicleInfo(vcallsign, newPosition) {
         header.addEventListener("click", (event) => {
             event.stopPropagation();
             if (row.classList.contains('active')) {
-                removeActiveElement(row);
                 // collapse data for selected vehicle
-                hideElement(header);
+                removeActiveElement(row);
 
                 // disable following only we are collapsing the followed vehicle
                 if(follow_vehicle !== null && follow_vehicle == callsign) {
@@ -2336,7 +2338,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
             } else {
                 // expand data for selected vehicle
                 addActiveElement(row);
-                unhideElement(header);
 
                 // auto scroll when expanding an item
                 if(document.querySelector('.portrait').checkVisibility()) {
