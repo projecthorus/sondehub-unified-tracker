@@ -5608,7 +5608,7 @@ function zoom_on_payload() {
     focusVehicle(vcallsign); // Professional ONly
 
     // expand list element
-    var rows = document.querySelector('.vehicle'+target.uuid);
+    var rows = document.querySelectorAll('.vehicle'+target.uuid);
     rows.forEach((row) => {
         row.classList.add('active');
         row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
