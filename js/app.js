@@ -124,7 +124,7 @@ function lhash_update(history_step) {
                 "," + roundNumber(latlng.lng, 5);
     }
 
-    if(follow_vehicle !== null && follow_vehicle !== wvar.query) {
+    if(follow_vehicle !== null) {
         hash += "&f=" + follow_vehicle;
     }
 
@@ -250,8 +250,6 @@ function load_hash(no_refresh) {
                 if (isProfessional()) {
                     v = v.toUpperCase();
                 }
-                refocus = (follow_vehicle != v);
-                follow_vehicle = v;
                 def.query = v;
                 searchbox.value = v;
                 break;
