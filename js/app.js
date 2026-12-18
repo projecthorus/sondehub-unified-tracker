@@ -396,7 +396,7 @@ function checkSize() {
 
     $('.container').width(w-20);
 
-    if($('.landscape:visible').length) {
+    if(window.innerWidth > 480) {
         $('#main').height(h-hh-5);
         if($('#telemetry_graph .graph_label').hasClass('active')) {
             $('#map').height(h-hh-5-200);
