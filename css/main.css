@@ -787,11 +787,13 @@ header .search form input[type='submit'] {
     margin-left: 4px;
 }
 
-#main .data .buttons {
+#main .data .buttons, 
+#main .data .vehicle-icon {
     float: right;
     width: calc(15% - 5px);
     margin-top: 5px;
     margin-right: 5px;
+    clear: both;
 }
 
 @media only screen and (min-width: 901px) {
@@ -888,7 +890,6 @@ header .search form input[type='submit'] {
         padding-bottom: 5px;
     }
     #main .data .left {
-        float: left;
         width: calc(80% - 2px);
         margin-left: 2px;
     }
