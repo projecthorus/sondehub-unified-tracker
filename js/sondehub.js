@@ -1780,12 +1780,13 @@ function followVehicle(vcallsign, noPan, force) {
 		vehicles[follow_vehicle].follow = true;
 
         // add target mark
-        document.querySelectorAll("#main .row.follow")
-         .forEach((row) => {
+        var otherRows = document.querySelectorAll("#main .row.follow")
+        otherRows.forEach((row) => {
             row.classList.remove("follow");
         });
         var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
         row.classList.add("follow");
+        addActiveElement(row);
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
@@ -2253,6 +2254,29 @@ function updateVehicleInfo(vcallsign, newPosition) {
     var data = row.querySelector('.data');
     var header = row.querySelector('.header');
 
+    // expand/collapse data when header is clicked
+    header.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (row.classList.contains('active')) {
+            // collapse data for selected vehicle
+            removeActiveElement(row);
+
+            // disable following only we are collapsing the followed vehicle
+            if(follow_vehicle !== null && follow_vehicle == callsign) {
+                stopFollow();
+            }
+        } else {
+            // auto scroll when expanding an item
+            if(window.innerWidth <= 480) {
+                var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
+                document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+            }
+
+            // pan to selected vehicle
+            followVehicle(callsign);
+        }
+    });
+
     // follow vehicle by clicking on data
     data.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -2292,32 +2316,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
             }
         });
     }
-
-    // expand/collapse data when header is clicked
-    header.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (row.classList.contains('active')) {
-            // collapse data for selected vehicle
-            removeActiveElement(row);
-
-            // disable following only we are collapsing the followed vehicle
-            if(follow_vehicle !== null && follow_vehicle == callsign) {
-                stopFollow();
-            }
-        } else {
-            // expand data for selected vehicle
-            addActiveElement(row);
-
-            // auto scroll when expanding an item
-            if(window.innerWidth <= 480) {
-                var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
-                document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-            }
-
-            // pan to selected vehicle
-            followVehicle(callsign);
-        }
-    });
 
     // mark vehicles as redrawn
     vehicle.updated = false;
@@ -3395,6 +3393,7 @@ function addPosition(position) {
         var polyline_visible = false;
         var horizon_circle_title = null;
         var subhorizon_circle_title = null;
+
         if(vcallsign.search(/(chase)/i) != -1) {
             if (offline.get("opt_hide_chase") ){ // Professional Only
                 return
@@ -3421,21 +3420,8 @@ function addPosition(position) {
             } else {
                 marker_rotate_setup(marker, image_src);
             }
-            marker.addTo(map).on('click', onClick);
+            marker.addTo(map).on('click', onVehicleClick);
 
-            // Scroll list stuff here.
-            function onClick(e) {
-                _vehicle_id = e.target.options.title;
-                _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
-
-                var row = document.querySelector(_vehicle_idname);
-                row.classList.add('active');
-                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-
-                panTo(vcallsign);
-                clearTimeout(periodical_focus_new);
-                refreshSingleNew(_vehicle_id);
-            };
 
             polyline = [
                 new L.Wrapped.Polyline(point, {
@@ -3498,22 +3484,7 @@ function addPosition(position) {
                 title: tempTitle,
                 zIndexOffset: Z_PAYLOAD,
                 payload: vcallsign
-            }).addTo(map).on('click', onClick);
-
-            // Scroll list stuff here.
-            function onClick(e) {
-                document.querySelectorAll(".row.active").forEach((row) => {
-                    row.classList.remove('active');
-                })
-                _vehicle_id = e.target.options.payload;
-                _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
-                
-                var row = document.querySelector(_vehicle_idname);
-                row.classList.add('active');
-                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-
-                followVehicle($(_vehicle_idname).attr('data-vcallsign'));
-            };
+            }).addTo(map).on('click', onVehicleClick);
 
             marker.shadow = marker_shadow;
             marker.balloonColor = balloon_colors[color_index];
@@ -5565,3 +5536,11 @@ function zoom_on_payload() {
 function isInt(n) {
    return n % 1 === 0;
 }
+
+// Scroll list stuff here.
+function onVehicleClick(e) {
+    // payload is for balloon. title is for chasecar
+    var _vehicle_id = e.target.options.payload ?? e.target.options.title;
+
+    followVehicle(_vehicle_id, !wvar.zoom, true);
+};
