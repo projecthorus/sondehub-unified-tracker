@@ -1792,7 +1792,7 @@ function followVehicle(vcallsign, noPan, force) {
         var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
         row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
         row.classList.add("follow");
-        row.classList.add("active");
+        
         addActiveElement(row);
 
         updateGraph(vcallsign, true);
@@ -5519,11 +5519,6 @@ function zoom_on_payload() {
     // pan and follow the vehicle
     followVehicle(vcallsign, !wvar.zoom, true);
     focusVehicle(vcallsign); // Professional ONly
-
-    // expand list element
-    var row = document.querySelector('.vehicle'+target.uuid);
-    row.classList.add('active');
-    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
 
     zoomed_in = true;
 }
