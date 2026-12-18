@@ -2200,40 +2200,23 @@ function updateVehicleInfo(vcallsign, newPosition) {
 
     var recovery_url = "https://sondehub.org/found/?serial="
 
-    //desktop
     var a = '<div class="header">' +
                 '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
                 '<canvas class="graph"></canvas>' +
                 '<i class="arrow"></i></div>' +
                 '<div class="data">' +
+                '<img class="vehicle-icon '+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
                 '<div class="buttons">' +
-                '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
                 '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
                 ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
                 ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') + 
-                ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
-                ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '"">Float</span>' : '') +
-                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')"">Found</span>' : '') +
-                '</div>' +
-                '<div class="left">' +
-                '<dl>';
-    //mobile
-    var aa = '<div class="header">' +
-                '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
-                '<canvas class="graph"></canvas>' +
-                '<i class="arrow"></i></div>' +
-                '<div class="data">' +
-                '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
-                '<div class="buttons">' +
-                '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
-                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
-                ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') +
                 ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
                 ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '">Float</span>' : '') +
                 ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')">Found</span>' : '') +
                 '</div>' +
                 '<div class="left">' +
                 '<dl>';
+
     var b    = '</dl>' +
             '</div>' + // right
             '</div>' + // data
@@ -2270,7 +2253,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
             '';
 
     // update html
-    $('.portrait .vehicle'+vehicle.uuid).html(aa + p + b);
+    $('.portrait .vehicle'+vehicle.uuid).html(a + p + b);
     $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
 
     // redraw canvas
