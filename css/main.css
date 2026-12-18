@@ -845,8 +845,8 @@ header .search form input[type='submit'] {
 }
 
 @media only screen and (min-width: 481px) {
-    .portrait-mode { display: none; }
-    .landscape-mode { display: block; }
+    .mobile-mode { display: none; }
+    .desktop-mode { display: block; }
     #telemetry_graph {
         display: block;
         float: right;
@@ -947,8 +947,8 @@ header .search form input[type='submit'] {
     }
 }
 @media only screen and (max-width: 480px) {
-    .portrait-mode { display: block; }
-    .landscape-mode { display: none; }
+    .mobile-mode { display: block; }
+    .desktop-mode { display: none; }
     #map{
         height: 225px;
     }

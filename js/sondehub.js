@@ -1559,12 +1559,12 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
 
       if(typeof alternative == 'boolean' && alternative) {
         // This never gets called? We never seem to pass the alternative argument... (Sondehub Pro Comment)
-          output += "<div class='landscape-mode'><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
+          output += "<div class='desktop-mode'><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
       } else {
           if (tooltip != "") {
-            output += "<dt class='landscape-mode'>" + v + suffix + "</dt><dd class='landscape-mode'>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
+            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
           } else {
-            output += "<dt class='landscape-mode'>" + v + suffix + "</dt><dd class='landscape-mode'>" + name + "</dd>";
+            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + "</dd>";
           }
       }
     }
@@ -2226,15 +2226,15 @@ function updateVehicleInfo(vcallsign, newPosition) {
 
 
     // mid for portrait
-    var p    = ((vehicle.vehicle_type == "car") ? '' : '<dt class="landscape-mode">'+ascent_text+' '+hrate_text+'</dt><dd class="landscape-mode">rate v|h</dd>') +
-            '<dt class="landscape-mode">'+text_alt+' ('+text_alt_max+')</dt><dd class="landscape-mode">altitude (max)</dd>' +
+    var p    = ((vehicle.vehicle_type == "car") ? '' : '<dt class="desktop-mode">'+ascent_text+' '+hrate_text+'</dt><dd class="desktop-mode">rate v|h</dd>') +
+            '<dt class="desktop-mode">'+text_alt+' ('+text_alt_max+')</dt><dd class="desktop-mode">altitude (max)</dd>' +
             '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
             '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
             habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
             c +// receivers if any
             '</dl>' +
             '</div>' + // left
-            '<div class="right portrait-mode">' +
+            '<div class="right mobile-mode">' +
             '<dl>' +
             ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
             '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
