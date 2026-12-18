@@ -341,8 +341,6 @@ function trackerInit() {
        boxOnClick("about");
     }
 
-    if(is_mobile || wvar.enabled) $(".nav .wvar").hide();
-
     if(!is_mobile) {
         $.getScript("js/_jquery.flot.js", function() {
             $.getScript("js/plot_config.js", function() { checkSize(); if(!map) load(); });
