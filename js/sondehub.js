@@ -1790,7 +1790,9 @@ function followVehicle(vcallsign, noPan, force) {
             row.classList.remove("follow");
         });
         var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
+        row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
         row.classList.add("follow");
+        row.classList.add("active");
         addActiveElement(row);
 
         updateGraph(vcallsign, true);
@@ -2271,12 +2273,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 stopFollow();
             }
         } else {
-            // auto scroll when expanding an item
-            if (window.innerWidth <= 480) {
-                var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
-                document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-            }
-
             // pan to selected vehicle
             followVehicle(callsign);
         }
@@ -5527,7 +5523,7 @@ function zoom_on_payload() {
     // expand list element
     var row = document.querySelector('.vehicle'+target.uuid);
     row.classList.add('active');
-    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
+    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
 
     zoomed_in = true;
 }
@@ -5540,6 +5536,5 @@ function isInt(n) {
 function onVehicleClick(e) {
     // payload is for balloon. title is for chasecar
     var _vehicle_id = e.target.options.payload ?? e.target.options.title;
-
     followVehicle(_vehicle_id, !wvar.zoom, true);
 };
