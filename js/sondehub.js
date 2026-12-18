@@ -1784,10 +1784,8 @@ function followVehicle(vcallsign, noPan, force) {
          .forEach((row) => {
             row.classList.remove("follow");
         });
-        document.querySelectorAll("#main .vehicle"+vehicles[vcallsign].uuid)
-         .forEach((row) => {
-            row.classList.add("follow");
-        });
+        var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
+        row.classList.add("follow");
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
@@ -2250,79 +2248,77 @@ function updateVehicleInfo(vcallsign, newPosition) {
         drawAltitudeProfile(can.get(0), vehicle.graph_data[0], vehicle.max_alt, true);
     }
 
-    var rows = document.querySelectorAll('#main .row.vehicle'+vehicle.uuid);
-    rows.forEach((row) => {
-        var callsign = row.getAttribute('data-vcallsign');
-        var data = row.querySelector('.data');
-        var header = row.querySelector('.header');
+    var row = document.querySelector('#main .vehicle-list .row.vehicle'+vehicle.uuid);
+    var callsign = row.getAttribute('data-vcallsign');
+    var data = row.querySelector('.data');
+    var header = row.querySelector('.header');
 
+    // follow vehicle by clicking on data
+    data.addEventListener("click", (event) => {
+        event.stopPropagation();
+        followVehicle(callsign);
+    });
 
-        // follow vehicle by clicking on data
-        data.addEventListener("click", (event) => {
+    // Amateur. Hides / Shows Balloon's path
+    var pathButton = data.querySelector('.vbutton.path');
+    if (pathButton){
+        pathButton.addEventListener("click", (event) => {
             event.stopPropagation();
-            followVehicle(callsign);
-        });
 
-        // Amateur. Hides / Shows Balloon's path
-        var pathButton = data.querySelector('.vbutton.path');
-        if (pathButton){
-            pathButton.addEventListener("click", (event) => {
-                event.stopPropagation();
-
-                if (pathButton.classList.contains("active")) {
-                    removeActiveElement(pathButton);
-                    set_polyline_visibility(callsign, false);
-                }
-                else {
-                    addActiveElement(pathButton);
-                    set_polyline_visibility(callsign, true);
-                }
-            });
-        }
-
-        // Amateur. Shows / Hides expected float?
-        var hysplitButton = data.querySelector('.sbutton.hysplit');
-        if (hysplitButton) {
-            hysplitButton.addEventListener("click", (event) => {
-                event.stopPropagation();
-
-                if(hysplitButton.classList.contains("active")) {
-                    removeActiveElement(hysplitButton);
-                    processHysplit(callsign, false);
-                }
-                else {
-                    addActiveElement(hysplitButton);
-                    processHysplit(callsign, true);
-                }
-            });
-        }
-
-        // expand/collapse data when header is clicked
-        header.addEventListener("click", (event) => {
-            event.stopPropagation();
-            if (row.classList.contains('active')) {
-                // collapse data for selected vehicle
-                removeActiveElement(row);
-
-                // disable following only we are collapsing the followed vehicle
-                if(follow_vehicle !== null && follow_vehicle == callsign) {
-                    stopFollow();
-                }
-            } else {
-                // expand data for selected vehicle
-                addActiveElement(row);
-
-                // auto scroll when expanding an item
-                if(window.innerWidth <= 480) {
-                    var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
-                    document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-                }
-
-                // pan to selected vehicle
-                followVehicle(callsign);
+            if (pathButton.classList.contains("active")) {
+                removeActiveElement(pathButton);
+                set_polyline_visibility(callsign, false);
+            }
+            else {
+                addActiveElement(pathButton);
+                set_polyline_visibility(callsign, true);
             }
         });
+    }
+
+    // Amateur. Shows / Hides expected float?
+    var hysplitButton = data.querySelector('.sbutton.hysplit');
+    if (hysplitButton) {
+        hysplitButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            if(hysplitButton.classList.contains("active")) {
+                removeActiveElement(hysplitButton);
+                processHysplit(callsign, false);
+            }
+            else {
+                addActiveElement(hysplitButton);
+                processHysplit(callsign, true);
+            }
+        });
+    }
+
+    // expand/collapse data when header is clicked
+    header.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (row.classList.contains('active')) {
+            // collapse data for selected vehicle
+            removeActiveElement(row);
+
+            // disable following only we are collapsing the followed vehicle
+            if(follow_vehicle !== null && follow_vehicle == callsign) {
+                stopFollow();
+            }
+        } else {
+            // expand data for selected vehicle
+            addActiveElement(row);
+
+            // auto scroll when expanding an item
+            if(window.innerWidth <= 480) {
+                var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
+                document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+            }
+
+            // pan to selected vehicle
+            followVehicle(callsign);
+        }
     });
+
     // mark vehicles as redrawn
     vehicle.updated = false;
 
@@ -3432,11 +3428,10 @@ function addPosition(position) {
                 _vehicle_id = e.target.options.title;
                 _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
 
-                var rows = document.querySelectorAll(_vehicle_idname);
-                rows.forEach((row) => {
-                    row.classList.add('active');
-                    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-                });
+                var row = document.querySelector(_vehicle_idname);
+                row.classList.add('active');
+                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+
                 panTo(vcallsign);
                 clearTimeout(periodical_focus_new);
                 refreshSingleNew(_vehicle_id);
@@ -3513,11 +3508,9 @@ function addPosition(position) {
                 _vehicle_id = e.target.options.payload;
                 _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
                 
-                var rows = document.querySelectorAll(_vehicle_idname);
-                rows.forEach((row) => {
-                    row.classList.add('active');
-                    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-                });
+                var row = document.querySelector(_vehicle_idname);
+                row.classList.add('active');
+                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
 
                 followVehicle($(_vehicle_idname).attr('data-vcallsign'));
             };
@@ -5562,11 +5555,9 @@ function zoom_on_payload() {
     focusVehicle(vcallsign); // Professional ONly
 
     // expand list element
-    var rows = document.querySelectorAll('.vehicle'+target.uuid);
-    rows.forEach((row) => {
-        row.classList.add('active');
-        row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
-    });
+    var row = document.querySelector('.vehicle'+target.uuid);
+    row.classList.add('active');
+    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
 
     zoomed_in = true;
 }
