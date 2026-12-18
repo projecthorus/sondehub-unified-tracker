@@ -22,12 +22,12 @@ if (isAmateur()) {
 }
 
 // Amateur Only
-    // Grafana dashboard for slower update-rate payloads (APRS)
-    var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
-    // Grafana dashboard for WSPR flight
-    var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
-    // Grafana dashboard for Wenet payloads
-    var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
+// Grafana dashboard for slower update-rate payloads (APRS)
+var grafana_aprs_url = "https://grafana.v2.sondehub.org/d/Lwvk1Hy4k/aprs-telemetry?";
+// Grafana dashboard for WSPR flight
+var grafana_wspr_url = "https://grafana.v2.sondehub.org/d/e4571f1f-b51e-4e02-b97a-dcd198b49560/wspr-balloon-telemetry?";
+// Grafana dashboard for Wenet payloads
+var grafana_wenet_url = "https://grafana.v2.sondehub.org/d/ddzty5w2yqt4wc/wenet?"
 // Amateur Only End 
 
 var livedata = "wss://ws-reader.v2.sondehub.org/";
@@ -98,8 +98,8 @@ var manual_pan = false;
 var car_index = 0;
 var car_colors = ["#a6cee3", "#1f78b4", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6"];
 var balloon_index = 0; // Amateur 
-var balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
-
+const default_balloon_colors = ["#d95f02", "#7570b3", "#e7298a", "#e6ab02", "#a6761d", "#666666", "blue", "magenta", "#ffb300", "rebeccapurple"];
+var balloon_colors = default_balloon_colors;
 var nyan_color_index = 0;
 var nyan_colors = ['nyan', 'nyan-coin', 'nyan-mon', 'nyan-pirate', 'nyan-cool', 'nyan-tothemax', 'nyan-pumpkin', 'nyan-afro', 'nyan-coin', 'nyan-mummy'];
 var rainbow = ["#ff0000", "#fc9a00", "#f6ff00", "#38ff01", "#009aff","#0000ff"];
@@ -426,14 +426,13 @@ var ls_receivers = false;
 var ls_pred = false;
 
 // Professional Start
-    // AWS S3
-    AWS.config.region = 'us-east-1';
-    
-    var s3 = new AWS.S3({
-        params: {Bucket: 'history'},
-        endpoint: 'https://sondehub.org'
-    });
-    // Professional End
+// AWS S3
+AWS.config.region = 'us-east-1';
+var s3 = new AWS.S3({
+    params: {Bucket: 'history'},
+    endpoint: 'https://sondehub.org'
+});
+// Professional End
 
 var tempLaunchData = {};
 
@@ -788,9 +787,9 @@ function clean_refresh(text, force, history_step) {
 
     if (clientActive) {
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (!stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         $("#stText").text("");
     }
@@ -1214,13 +1213,18 @@ function load() {
               $("#lookanglesbox .nofollow").fadeIn(500, "easeOut");
           }
         });
-        // Only in Amateur
-        // if there is enough screen space open aboutbox on startup
-        if (!is_mobile && !offline.get('opt_nowelcome') && $(window).width() > 900) {
-            $('.nav li[function=about]').click();
-        }
 
     }, 500);
+
+    // Setting the global variables to be the correct dom element
+    stTimer = document.getElementById("stTimer");
+    updatedText = document.getElementById("updatedText");
+    stText = document.getElementById('stText');
+    modulationFilterElement = document.getElementById("modulationfilter");
+    
+    if (wvar.modulation && wvar.modulation != "all") {
+        modulationFilterElement.value = wvar.modulation;
+    }
 }
 
 // Amateur Only Mode, for time periods > month
@@ -1324,7 +1328,7 @@ function panTo(vcallsign) {
 
 // modulation Filter Amateur
 function isVehicleFiltered(serial){
-    if ( document.getElementById("modulationfilter") && document.getElementById("modulationfilter").value && document.getElementById("modulationfilter").value != "all"){
+    if ( modulationFilterElement && modulationFilterElement.value && modulationFilterElement.value != "all"){
         if (vehicles[serial]['vehicle_type'] != 'balloon'){
             return false
         } else {
@@ -1332,7 +1336,7 @@ function isVehicleFiltered(serial){
                 vehicles[serial]['curr_position'] && 
                 vehicles[serial]['curr_position']['data'] &&
                 vehicles[serial]['curr_position']['data']['modulation'] &&
-                vehicles[serial]['curr_position']['data']['modulation'].includes(document.getElementById("modulationfilter").value)) {
+                vehicles[serial]['curr_position']['data']['modulation'].includes(modulationFilterElement.value)) {
                 return false
             } else {
                 return true
@@ -1344,34 +1348,24 @@ function isVehicleFiltered(serial){
 
 function sidebar_update() {
     for (let serial in vehicles) {
-        if (isAmateur()) {
-            // Simplified Amateur vehicle display logic
-            if (offline.get('opt_selective_sidebar')) {
-                if (map.getBounds().contains(vehicles[serial].marker.getLatLng()) && !isVehicleFiltered(serial)) {
-                    addVehicleToMap(serial);
-                } else if (!$("#main .vehicle" + vehicles[serial].uuid).hasClass("follow")) {
-                    removeVehicleFromMap(serial);
-                }
-            } else if (!isVehicleFiltered(serial)) {
-                addVehicleToMap(serial);
-            } else {
-                removeVehicleFromMap(serial);
+        var p = document.getElementById("pv"+vehicles[serial].uuid);
+        var l = document.getElementById("lv"+vehicles[serial].uuid);
+        var state = "block";
+
+        if (offline.get('opt_selective_sidebar')) {
+            if (map.getBounds().contains(vehicles[serial].marker.getLatLng()) && !isVehicleFiltered(serial)) {
+                state = addVehicleToMap(serial);
+            } else if (!$("#main .vehicle" + vehicles[serial].uuid).hasClass("follow")) {
+                state = removeVehicleFromMap(serial);
             }
+        } else if (!isVehicleFiltered(serial)) {
+            state = addVehicleToMap(serial);
+        } else {
+           state = removeVehicleFromMap(serial);
         }
-        else if (isProfessional()) {
-            var p = document.getElementById("pv"+vehicles[serial].uuid)
-            var l = document.getElementById("lv"+vehicles[serial].uuid)
-            var state = "block"
-            if (offline.get('opt_selective_sidebar')) {
-                if (map.getBounds().contains(vehicles[serial].marker.getLatLng())) {
-                    state = "block"
-                } else {
-                    state = "none"
-                }
-            }
-            if (p) { p.style.display=state}
-            if (l) { l.style.display=state }
-        }
+
+        if (p) { p.style.display=state}
+        if (l) { l.style.display=state }
     }
 
     // Show Horizon Lines - Amateur
@@ -1385,17 +1379,16 @@ function sidebar_update() {
 
 // Removed from the vehicle display logic to simply it. Amateur
 function addVehicleToMap(serial) {
-    $("#main .vehicle" + vehicles[serial].uuid).show();
     vehicles[serial].marker.addTo(map);
     if (vehicles[serial].marker_shadow) {
         vehicles[serial].marker_shadow.addTo(map);
     }
     set_polyline_visibility(serial, true);
+    return "block";
 }
 
 // Removed from the vehicle display logic to simply it. Amateur
 function removeVehicleFromMap(serial){
-    $("#main .vehicle" + vehicles[serial].uuid).hide();
     if (vehicles[serial].marker){ 
         map.removeLayer(vehicles[serial].marker);
     }
@@ -1403,6 +1396,7 @@ function removeVehicleFromMap(serial){
         map.removeLayer(vehicles[serial].marker_shadow);
     }
     set_polyline_visibility(serial, false);
+    return "none";
 }
 
 function title_case(s) {
@@ -1481,9 +1475,9 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
         xdataFound = true;
     }
 
-    if (isProfessional()) {
-        for(var key in data) {
-            if ((key === "frequency" && txFreq) || (key === "xdata" && xdataFound)) {
+    for (var field in keyOrder) {
+        if (keyOrder[field] in data) {
+            if ((keyOrder[field] === "frequency" && txFreq) || (keyOrder[field] === "xdata" && xdataFound)) {
 
             }
             else {
@@ -1492,30 +1486,21 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
                 } else {
                     key_age = current_timestamp;
                 }
-                array.push([key, data[key], key_age]);
+                array.push([keyOrder[field], data[keyOrder[field]]]);
+                tempArray.push(keyOrder[field]);
             }
         }
     }
-    else if (isAmateur()) {
-        for (var field in keyOrder) {
-            if (keyOrder[field] in data) {
-                if (keyOrder[field] === "frequency" && txFreq) {
+    for (var key in data) {
+        if ((key === "frequency" && txFreq) || (key === "xdata" && xdataFound)) {
 
-                }
-                else {
-                    array.push([keyOrder[field], data[keyOrder[field]]]);
-                    tempArray.push(keyOrder[field]);
-                }
-            }
         }
-
-        for (var key in data) {
-            if (!tempArray.includes(key)) {
-                array.push([key, data[key]]);
-                tempArray.push(key);
-            }
+        else if (!tempArray.includes(key)) {
+            array.push([key, data[key]]);
+            tempArray.push(key);
         }
     }
+
     for(var i = 0, ii = array.length; i < ii; i++) {
       var k = array[i][0]; // key
       var v = array[i][1]; // value
@@ -1558,30 +1543,28 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
               v = "Unknown";
           }
         }
-        if (isProfessional()) {
-            // Round frequency data
-            if(k === "frequency"){
-                v = v.toFixed(3);
-            }
+        // Round frequency data
+        if(k === "frequency"){
+            v = v.toFixed(3);
+        }
 
-            // Check if data is considered to be 'old'
-            // Need to think about how to style old data.
-            // Maybe make the text grey?
-            // At what point should we consider the data to be old?
-            if (ka < (current_timestamp - 20000)){
-                ka_age = (current_timestamp - ka)/1000;
-                name += " (" + ka_age.toFixed(0) + "s old)" ;
-            }
+        // Check if data is considered to be 'old'
+        // Need to think about how to style old data.
+        // Maybe make the text grey?
+        // At what point should we consider the data to be old?
+        if (ka < (current_timestamp - 20000)){
+            ka_age = (current_timestamp - ka)/1000;
+            name += " (" + ka_age.toFixed(0) + "s old)" ;
         }
 
       if(typeof alternative == 'boolean' && alternative) {
         // This never gets called? We never seem to pass the alternative argument... (Sondehub Pro Comment)
-          output += "<div><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
+          output += "<div class='desktop-mode'><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
       } else {
           if (tooltip != "") {
-            output += "<dt>" + v + suffix + "</dt><dd>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
+            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
           } else {
-            output += "<dt>" + v + suffix + "</dt><dd>" + name + "</dd>";
+            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + "</dd>";
           }
       }
     }
@@ -1716,7 +1699,7 @@ function focusVehicle(vcallsign, ignoreOpt) {
             }
             vehicle.marker_shadow.setOpacity(opacitySet);
             if(vehicle.horizon_circle){ 
-                 vehicle.horizon_circle.setStyle({opacity:opacitySet * 0.6});
+                vehicle.horizon_circle.setStyle({opacity:opacitySet * 0.6});
             }
             if(vehicle.horizon_circle_title) {
                 vehicle.horizon_circle_title.setOpacity(opacitySet * 0.8); // was 0.6 in other, but I assume that's a mistake
@@ -1725,10 +1708,10 @@ function focusVehicle(vcallsign, ignoreOpt) {
                 vehicle.subhorizon_circle.setStyle({opacity:opacitySet * 0.8});
             }
             if(vehicle.subhorizon_circle_title){
-                 vehicle.subhorizon_circle_title.setOpacity(opacitySet * 0.8);
+                vehicle.subhorizon_circle_title.setOpacity(opacitySet * 0.8);
             }
             for(j in vehicle.polyline) {
-                 vehicle.polyline[j].setStyle({opacity:opacitySet});
+                vehicle.polyline[j].setStyle({opacity:opacitySet});
             }
             if(vehicle.prediction_polyline) {
                 vehicle.prediction_polyline[0].setStyle({opacity:opacitySet * 0.8});
@@ -1746,9 +1729,15 @@ function stopFollow(no_data_reset) {
             focusVehicle(null);
 
             // remove target mark
-            $("#main .row.follow").removeClass("follow");
+            var rows = document.querySelectorAll("#main .row.follow");
+            rows.forEach((row) => {
+                row.classList.remove("follow");
+            });
 
-            if(follow_vehicle in vehicles) vehicles[follow_vehicle].follow = false;
+            if(follow_vehicle in vehicles) {
+                vehicles[follow_vehicle].follow = false;
+            }
+
             follow_vehicle = null;
             graph_vehicle = null;
             wvar.focus = "";
@@ -1775,10 +1764,9 @@ function followVehicle(vcallsign, noPan, force) {
     var should_pan = !noPan;
     force = !!force;
 
-    if(vcallsign === null) { stopFollow(); return; }
-
-	if(vehicles.hasOwnProperty(follow_vehicle)) {
-        vehicles[follow_vehicle].follow = false;
+    if(vcallsign === null) {
+        stopFollow();
+        return;
     }
 
 	if(!vehicles.hasOwnProperty(vcallsign)) {
@@ -1786,6 +1774,9 @@ function followVehicle(vcallsign, noPan, force) {
     }
 
     if(follow_vehicle != vcallsign || force) {
+        if(vehicles.hasOwnProperty(follow_vehicle)) {
+            vehicles[follow_vehicle].follow = false;
+        }
         clearTimeout(periodical_focus_new);
         refreshSingleNew(vcallsign);
         focusVehicle(vcallsign);
@@ -1794,8 +1785,13 @@ function followVehicle(vcallsign, noPan, force) {
 		vehicles[follow_vehicle].follow = true;
 
         // add target mark
-        $("#main .row.follow").removeClass("follow");
-        $("#main .vehicle"+vehicles[vcallsign].uuid).addClass("follow");
+        var otherRows = document.querySelectorAll("#main .row.follow")
+        otherRows.forEach((row) => {
+            row.classList.remove("follow");
+        });
+        var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
+        row.classList.add("follow");
+        addActiveElement(row);
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
@@ -1847,19 +1843,16 @@ function updateVehicleInfo(vcallsign, newPosition) {
     // so the newPosition argument is kind of redundant, we could just extract curr_position and use that.
     var vehicle = vehicles[vcallsign];
 
-    if (isProfessional()) {
-        // Update data fields only if they are newer than whats already in the store.
-        for (var data_field_name in newPosition.data){
+    // Update data fields only if they are newer than whats already in the store.
+    for (var data_field_name in newPosition.data){
+        if(!vehicle.data_fields_age.hasOwnProperty(data_field_name)){
+            // Haven't seen this field name before, add it to the age object.
+            vehicle.data_fields_age[data_field_name] = 0;
+        }
 
-            if(!vehicle.data_fields_age.hasOwnProperty(data_field_name)){
-                // Haven't seen this field name before, add it to the age object.
-                vehicle.data_fields_age[data_field_name] = 0;
-            }
-
-            if(newPosition.gps_timestamp > vehicle.data_fields_age[data_field_name]){
-                vehicle.data_fields[data_field_name] = newPosition.data[data_field_name];
-                vehicle.data_fields_age[data_field_name] = newPosition.gps_timestamp;
-            }
+        if(newPosition.gps_timestamp > vehicle.data_fields_age[data_field_name]){
+            vehicle.data_fields[data_field_name] = newPosition.data[data_field_name];
+            vehicle.data_fields_age[data_field_name] = newPosition.gps_timestamp;
         }
     }
 
@@ -1867,152 +1860,143 @@ function updateVehicleInfo(vcallsign, newPosition) {
         var latlng = new L.LatLng(newPosition.gps_lat, newPosition.gps_lon);
     }
 
-  // update position
-  if(vehicle.marker_shadow) {
-      vehicle.marker_shadow.setLatLng(latlng);
-  }
-  vehicle.marker.setLatLng(latlng);
-
-  if(!!vehicle.marker.setCourse) {
-    if (vehicle.curr_position.gps_heading && vehicle.marker.rotated) {
-        vehicle.marker.setCourse((vehicle.curr_position.gps_heading !== "") ? parseInt(vehicle.curr_position.gps_heading) : 90);
+    // update position
+    if(vehicle.marker_shadow) {
+        vehicle.marker_shadow.setLatLng(latlng);
     }
-  } 
+    vehicle.marker.setLatLng(latlng);
 
-  // update horizon circles and icon
-  if(vehicle.vehicle_type == "balloon") {
-    //updateAltitude(vcallsign);
-    var horizon_km = Math.sqrt(12.756 * newPosition.gps_alt);
-    if (!isNaN(horizon_km)) {
-        vehicle.horizon_circle.setRadius(Math.round(horizon_km)*1000);
-        vehicle.horizon_circle.setLatLng(latlng);
+    if(!!vehicle.marker.setCourse) {
+        if (vehicle.curr_position.gps_heading && vehicle.marker.rotated) {
+            vehicle.marker.setCourse((vehicle.curr_position.gps_heading !== "") ? parseInt(vehicle.curr_position.gps_heading) : 90);
+        }
+    } 
 
-        horizon_circle_title_icon = new L.DivIcon({
-            className: "horizon_circle_title",
-            html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 0, 255);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(horizon_km) + 'km</span>'
-        });
+    // update horizon circles and icon
+    if(vehicle.vehicle_type == "balloon") {
+        //updateAltitude(vcallsign);
+        var horizon_km = Math.sqrt(12.756 * newPosition.gps_alt);
+        if (!isNaN(horizon_km)) {
+            vehicle.horizon_circle.setRadius(Math.round(horizon_km)*1000);
+            vehicle.horizon_circle.setLatLng(latlng);
 
-        vehicle.horizon_circle_title.setIcon(horizon_circle_title_icon);
-    }
+            horizon_circle_title_icon = new L.DivIcon({
+                className: "horizon_circle_title",
+                html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 0, 255);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(horizon_km) + 'km</span>'
+            });
 
-    if(vehicle.subhorizon_circle) {
-        // see: http://ukhas.org.uk/communication:lineofsight
-        var el = 5.0; // elevation above horizon
-        var h = parseFloat(newPosition.gps_alt); // height above ground
+            vehicle.horizon_circle_title.setIcon(horizon_circle_title_icon);
+        }
 
-        var elva = el * DEG_TO_RAD;
-        var slant = EARTH_RADIUS*(Math.cos(Math.PI/2+elva)+Math.sqrt(Math.pow(Math.cos(Math.PI/2+elva),2)+h*(2*EARTH_RADIUS+h)/Math.pow(EARTH_RADIUS,2)));
-        var subhorizon_km = Math.acos((Math.pow(EARTH_RADIUS,2)+Math.pow(EARTH_RADIUS+h,2)-Math.pow(slant,2))/(2*EARTH_RADIUS*(EARTH_RADIUS+h)))*EARTH_RADIUS;
+        if(vehicle.subhorizon_circle) {
+            // see: http://ukhas.org.uk/communication:lineofsight
+            var el = 5.0; // elevation above horizon
+            var h = parseFloat(newPosition.gps_alt); // height above ground
 
-        vehicle.subhorizon_circle.setRadius(Math.round(subhorizon_km));
-        vehicle.subhorizon_circle.setLatLng(latlng);
+            var elva = el * DEG_TO_RAD;
+            var slant = EARTH_RADIUS*(Math.cos(Math.PI/2+elva)+Math.sqrt(Math.pow(Math.cos(Math.PI/2+elva),2)+h*(2*EARTH_RADIUS+h)/Math.pow(EARTH_RADIUS,2)));
+            var subhorizon_km = Math.acos((Math.pow(EARTH_RADIUS,2)+Math.pow(EARTH_RADIUS+h,2)-Math.pow(slant,2))/(2*EARTH_RADIUS*(EARTH_RADIUS+h)))*EARTH_RADIUS;
 
-        subhorizon_circle_title_icon = new L.DivIcon({
-            className: "subhorizon_circle_title",
-            html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 255, 0);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(subhorizon_km/1000) + 'km</span>'
-        });
+            vehicle.subhorizon_circle.setRadius(Math.round(subhorizon_km));
+            vehicle.subhorizon_circle.setLatLng(latlng);
 
-        vehicle.subhorizon_circle_title.setIcon(subhorizon_circle_title_icon);
-    }
+            subhorizon_circle_title_icon = new L.DivIcon({
+                className: "subhorizon_circle_title",
+                html: '<span style="position:relative;left:-50%;top:-5px;color:black;border:1px solid rgb(0, 255, 0);border-radius:5px;font-size:9px;padding:2px;background-color:white;">' + Math.round(subhorizon_km/1000) + 'km</span>'
+            });
 
-    // indicates whenever a payload has landed
-    // Ideally we'd be using some kind of ground level check for this.
-    // We might be able to pull out an estimate of landing ground level from the last position in the latest prediction?
-    var landed = (
-                     vehicle.max_alt > 1500 &&      // if it has gone up
-                     vehicle.ascent_rate < 1.0 &&   // and has low/negative ascent_rate, aka is descending
-                     newPosition.gps_alt < 350      // and is under 350 meters altitude
-                 ) || (                             // or
-                     newPosition.gps_alt < 600 &&   // under 600m and has no position update for more than 30 minutes
-                     //(new Date().getTime() - convert_time(newPosition.gps_time)) > 1800000
-                     (new Date().getTime() - newPosition.gps_timestamp) > 1800000 // Amateur had `gps_time` instead of timestamp. not sure if that's a bug.
-                 );
+            vehicle.subhorizon_circle_title.setIcon(subhorizon_circle_title_icon);
+        }
 
-    if(landed) {
-        vehicle.marker.setMode("landed");
-    } else if(vehicle.ascent_rate > -1.5) {
-        // Was -3.0 m/s, but this doesn't catch some slowly descending sonded under larger parachutes.
-        // Now trying -1.5 m/s        (Amateur was still on -3.0 m/s)
-        vehicle.marker.setMode("balloon");
-    } else {
-        vehicle.marker.setMode("parachute");
-    }
+        // indicates whenever a payload has landed
+        // Ideally we'd be using some kind of ground level check for this.
+        // We might be able to pull out an estimate of landing ground level from the last position in the latest prediction?
+        var landed = (
+                        vehicle.max_alt > 1500 &&      // if it has gone up
+                        vehicle.ascent_rate < 1.0 &&   // and has low/negative ascent_rate, aka is descending
+                        newPosition.gps_alt < 350      // and is under 350 meters altitude
+                    ) || (                             // or
+                        newPosition.gps_alt < 600 &&   // under 600m and has no position update for more than 30 minutes
+                        //(new Date().getTime() - convert_time(newPosition.gps_time)) > 1800000
+                        (new Date().getTime() - newPosition.gps_timestamp) > 1800000 // Amateur had `gps_time` instead of timestamp. not sure if that's a bug.
+                    );
 
-    // Update landing marker if data is available
-    if (newPosition.data.hasOwnProperty("pred_lat") && newPosition.data.hasOwnProperty("pred_lon")){
-        // Landing prediction data exists..
-        if (vehicle.landing_marker !== null){
-            // We already have a marker initialized.
-            if(newPosition.gps_alt > 350){
-                // Balloon is still in flight, so update the marker.
-                vehicle.landing_marker.setLatLng(new L.LatLng(newPosition.data.pred_lat, newPosition.data.pred_lon));
-                // Re-add to map if it's been removed previously.
-                
-                // Amateur
-                // if (vehicle.landing_marker_enabled == false){
-                //     vehicle.landing_marker.addTo(map);
-                //     vehicle.landing_marker_enabled = true;
-                // }
-                if (vehicle.landing_marker.getMap() == null){ // Professional
-                    map.addLayer(vehicle.landing_marker);
+        if(landed) {
+            vehicle.marker.setMode("landed");
+        } else if(vehicle.ascent_rate > -1.5) {
+            // Was -3.0 m/s, but this doesn't catch some slowly descending sonded under larger parachutes.
+            // Now trying -1.5 m/s        (Amateur was still on -3.0 m/s)
+            vehicle.marker.setMode("balloon");
+        } else {
+            vehicle.marker.setMode("parachute");
+        }
+
+        // Update landing marker if data is available
+        if (newPosition.data.hasOwnProperty("pred_lat") && newPosition.data.hasOwnProperty("pred_lon")){
+            // Landing prediction data exists..
+            if (vehicle.landing_marker !== null){
+                // We already have a marker initialized.
+                if(newPosition.gps_alt > 350){
+                    // Balloon is still in flight, so update the marker.
+                    vehicle.landing_marker.setLatLng(new L.LatLng(newPosition.data.pred_lat, newPosition.data.pred_lon));
+                    // Re-add to map if it's been removed previously.
+                    
+                    if (vehicle.landing_marker.getMap() == null){ // Professional
+                        map.addLayer(vehicle.landing_marker);
+                    }
+                }else{
+                    // Balloon has landed, so hide the marker.
+                    // Should we do this? Can we re-add it safely?
+                    map.removeLayer(vehicle.landing_marker); // Professional
                 }
-            }else{
-                // Balloon has landed, so hide the marker.
-                // Should we do this? Can we re-add it safely?
-                map.removeLayer(vehicle.landing_marker); // Professional
-                // vehicle.landing_marker.remove(); // Amateur
-                // vehicle.landing_marker_enabled = false; // Amateur
+            } else{
+                // Landing marker has not been initialised yet.
+                if((newPosition.data.pred_lat !== 0.0) && (newPosition.data.pred_lon !== 0.0)){
+
+                    landing_image_src = host_url + markers_url + "balloon-xmark.png";
+                    landing_image_src_size = [48,38];
+                    landing_image_src_offset = [0,-38];
+
+                    latlngs = new L.latLng(newPosition.data.pred_lat, newPosition.data.pred_lon);
+
+                    landing_icon = new L.icon({
+                        iconUrl: landing_image_src,
+                        iconSize: landing_image_src_size,
+                        iconAnchor: [24, 18],
+                    });
+
+                    landing_marker = new L.Marker(latlngs, {
+                        zIndexOffset: Z_CAR,
+                        icon: landing_icon,
+                        title: vcallsign + " Onboard Landing Prediction",
+                    })//.addTo(map); // addTo(Map) was commented out in Professional
+
+                    // Add the marker to the vehicle object.
+                    vehicle.landing_marker = landing_marker;
+                    vehicle.landing_marker_enabled = true; // Amateur
+                }
+
             }
-        } else{
-            // Landing marker has not been initialised yet.
-            if((newPosition.data.pred_lat !== 0.0) && (newPosition.data.pred_lon !== 0.0)){
-
-                landing_image_src = host_url + markers_url + "balloon-xmark.png";
-                landing_image_src_size = [48,38];
-                landing_image_src_offset = [0,-38];
-
-                latlngs = new L.latLng(newPosition.data.pred_lat, newPosition.data.pred_lon);
-
-                landing_icon = new L.icon({
-                    iconUrl: landing_image_src,
-                    iconSize: landing_image_src_size,
-                    iconAnchor: [24, 18],
-                });
-
-                landing_marker = new L.Marker(latlngs, {
-                    zIndexOffset: Z_CAR,
-                    icon: landing_icon,
-                    title: vcallsign + " Onboard Landing Prediction",
-                })//.addTo(map); // addTo(Map) was commented out in Professional
-
-                // Add the marker to the vehicle object.
-                vehicle.landing_marker = landing_marker;
-                vehicle.landing_marker_enabled = true; // Amateur
-            }
-
         }
     }
-  }
 
-  var image = vehicle.image_src;
-  var elm = $('.vehicle' + vehicle.uuid);
+    var image = vehicle.image_src;
+    var elm = $('.vehicle' + vehicle.uuid);
 
-  // if the vehicle doesn't exist in the list
-  // style="top:80px"
-  // if (vehicle["vehicle_type"] == "car") {
-  if (elm.length === 0) {
-    if (vehicle.vehicle_type!="car") { // Amateur didn't have vehicle uuid
-        $('.portrait').prepend('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-        $('.landscape').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-    } else {
-        $('.portrait').append('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-        $('.landscape').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-    }
+    // if the vehicle doesn't exist in the list
+    // style="top:80px"
+    // if (vehicle["vehicle_type"] == "car") {
+    if (elm.length === 0) {
+        if (vehicle.vehicle_type!="car") { // Amateur didn't have vehicle uuid
+            $('#main .vehicle-list').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+        } else {
+            $('#main .vehicle-list').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+        }
 
     // Professional had this if else block here, amateur has it something further along
-    //   } else if(elm.attr('data-vcallsign') === undefined) {
-    //     elm.attr('data-vcallsign', vcallsign);
-    //   }
+    } else if(elm.attr('data-vcallsign') === undefined) {
+        elm.attr('data-vcallsign', vcallsign);
+    }
 
     if (offline.get('opt_selective_sidebar')) {
         if (map.getBounds().contains(vehicles[vcallsign].marker.getLatLng())) {
@@ -2022,303 +2006,328 @@ function updateVehicleInfo(vcallsign, newPosition) {
         }
     }
 
-  } else if(elm.attr('data-vcallsign') === undefined) { // Amateur location. Clearly one of the 2 placements is a bug
-    elm.attr('data-vcallsign', vcallsign);
-  }
 
-  // decides how to display the horizonal speed
-  var imp = offline.get('opt_imperial'), hrate_text;
-  var ascent_text = imp ? (vehicle.ascent_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.ascent_rate.toFixed(1) + ' m/s';
-  if (offline.get('opt_haxis_hours')) {
-          hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
-  } else {
-          hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
-  }
-
-  var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
-
-  // format altitude strings
-  var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(newPosition.gps_alt)) : parseInt(newPosition.gps_alt)).toLocaleString("us");
-      text_alt     += " " + ((imp) ? 'ft':'m');
-  var text_alt_max  = Number((imp) ? Math.floor(3.2808399 * parseInt(vehicle.max_alt)) : parseInt(vehicle.max_alt)).toLocaleString("us");
-      text_alt_max += " " + ((imp) ? 'ft':'m');
-
-
-  // start
-  // TABLE STUFF HERE
-
-  if (newPosition.hasOwnProperty("type")){
-      var sonde_type = newPosition.type + " ";
-  } else {
-      var sonde_type = "";
-  }
-
-  var callsign_list = [];
-
-  var current_time = convert_time(newPosition.server_time)
-
-  for(i in vehicle.receiver_info){
-    if (vehicle.receiver_info[i]["time"] < current_time - 20000) { // Amateur had 15000
-        delete vehicle.receiver_info[i];
+    // decides how to display the horizonal speed
+    var imp = offline.get('opt_imperial'), hrate_text;
+    var ascent_text = imp ? (vehicle.ascent_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.ascent_rate.toFixed(1) + ' m/s';
+    if (offline.get('opt_haxis_hours')) {
+        hrate_text = imp ? (vehicle.horizontal_rate * 2.23693629).toFixed(1) + ' mph' : (vehicle.horizontal_rate * 3.6).toFixed(1) + ' km/h';
+    } else {
+        hrate_text = imp ? (vehicle.horizontal_rate * 196.850394).toFixed(1) + ' ft/min' : vehicle.horizontal_rate.toFixed(1) + ' m/s';
     }
-  }
 
-  function addReceiver(callsign) {
+    var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
+
+    // format altitude strings
+    var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(newPosition.gps_alt)) : parseInt(newPosition.gps_alt)).toLocaleString("us");
+        text_alt     += " " + ((imp) ? 'ft':'m');
+    var text_alt_max  = Number((imp) ? Math.floor(3.2808399 * parseInt(vehicle.max_alt)) : parseInt(vehicle.max_alt)).toLocaleString("us");
+        text_alt_max += " " + ((imp) ? 'ft':'m');
+
+
+    // start
+    // TABLE STUFF HERE
+
+    if (newPosition.hasOwnProperty("type")){
+        var sonde_type = newPosition.type + " ";
+    } else {
+        var sonde_type = "";
+    }
+
+    var callsign_list = [];
+
+    var current_time = convert_time(newPosition.server_time)
+
     for(i in vehicle.receiver_info){
-        if (vehicle.receiver_info[i]["callsign"] === callsign) {
-            vehicle.receiver_info[i]["time"] = current_time
-            if(newPosition.callsign[callsign].hasOwnProperty('snr')){
-                if(newPosition.callsign[callsign].snr){
-                    vehicle.receiver_info[i].snr = newPosition.callsign[rxcall].snr.toFixed(0)
+        if (vehicle.receiver_info[i]["time"] < current_time - 20000) { // Amateur had 15000
+            delete vehicle.receiver_info[i];
+        }
+    }
+
+    function addReceiver(callsign) {
+        for(i in vehicle.receiver_info){
+            if (vehicle.receiver_info[i]["callsign"] === callsign) {
+                vehicle.receiver_info[i]["time"] = current_time
+                if(newPosition.callsign[callsign].hasOwnProperty('snr')){
+                    if(newPosition.callsign[callsign].snr){
+                        vehicle.receiver_info[i].snr = newPosition.callsign[rxcall].snr.toFixed(0)
+                    }
                 }
-            }
-            if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
-                if(newPosition.callsign[callsign].rssi){
-                    vehicle.receiver_info[i].rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+                if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
+                    if(newPosition.callsign[callsign].rssi){
+                        vehicle.receiver_info[i].rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+                    }
                 }
-            }
-            if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
-                const freq = Number(newPosition.callsign[rxcall].frequency);
-                if(!Number.isNaN(freq)){
-                    vehicle.receiver_info[i].frequency = freq.toFixed(4)
+                if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
+                    const freq = Number(newPosition.callsign[rxcall].frequency);
+                    if(!Number.isNaN(freq)){
+                        vehicle.receiver_info[i].frequency = freq.toFixed(4)
+                    }
                 }
-            }
-            // Amateur Only
-            if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
-                if(newPosition.callsign[callsign].tone_spacing){
-                    vehicle.receiver_info[i].tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+                // Amateur Only
+                if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
+                    if(newPosition.callsign[callsign].tone_spacing){
+                        vehicle.receiver_info[i].tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+                    }
                 }
+                return
             }
-            return
         }
-      }
-    var temp_receiver = {callsign: callsign, time: current_time}
-    if(newPosition.callsign[callsign].hasOwnProperty('snr')){
-        if(newPosition.callsign[callsign].snr){
-            temp_receiver.snr = newPosition.callsign[rxcall].snr.toFixed(0)
+        var temp_receiver = {callsign: callsign, time: current_time}
+        if(newPosition.callsign[callsign].hasOwnProperty('snr')){
+            if(newPosition.callsign[callsign].snr){
+                temp_receiver.snr = newPosition.callsign[rxcall].snr.toFixed(0)
+            }
         }
-    }
-    if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
-        if(newPosition.callsign[callsign].rssi){
-            temp_receiver.rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+        if(newPosition.callsign[callsign].hasOwnProperty('rssi')){
+            if(newPosition.callsign[callsign].rssi){
+                temp_receiver.rssi = newPosition.callsign[rxcall].rssi.toFixed(0)
+            }
         }
-    }
-    if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
-        const freq = Number(newPosition.callsign[rxcall].frequency);
-        if(!Number.isNaN(freq)){
-            temp_receiver.frequency = freq.toFixed(4)
+        if(newPosition.callsign[callsign].hasOwnProperty('frequency')){
+            const freq = Number(newPosition.callsign[rxcall].frequency);
+            if(!Number.isNaN(freq)){
+                temp_receiver.frequency = freq.toFixed(4)
+            }
         }
-    }
-    // Amateur Only
-    if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
-        if(newPosition.callsign[callsign].tone_spacing){
-            temp_receiver.tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+        // Amateur Only
+        if(newPosition.callsign[callsign].hasOwnProperty('tone_spacing')){
+            if(newPosition.callsign[callsign].tone_spacing){
+                temp_receiver.tone_spacing = newPosition.callsign[rxcall].tone_spacing.toFixed(0)
+            }
         }
-    }
-    vehicle.receiver_info[callsign] = temp_receiver;
-  }
-
-  if($.type(newPosition.callsign) === "string"){
-      // Single callsign entry, as a string (chase cars)
-      callsign_list = newPosition.callsign;
-      num_callsigns = 1;
-  } else {
-    // Multiple callsigns, as an object
-    for(var rxcall in newPosition.callsign){
-        addReceiver(rxcall)
+        vehicle.receiver_info[callsign] = temp_receiver;
     }
 
-    var receiver_list_sorted = Object.keys(vehicle.receiver_info).sort();
+    if (!Array.isArray(newPosition.callsign)){
+        // Single callsign entry, as a string (chase cars)
+        callsign_list = newPosition.callsign;
+        num_callsigns = 1;
+    } else {
+        // Multiple callsigns, as an object
+        for(var rxcall in newPosition.callsign){
+            addReceiver(rxcall)
+        }
 
-    for(var receiver_idx in receiver_list_sorted){
-        var receiver = receiver_list_sorted[receiver_idx];
-        _new_call = "- " + vehicle.receiver_info[receiver].callsign;
-        tempFields = [];
-        if(vehicle.receiver_info[receiver].hasOwnProperty('snr')){
-            tempFields.push(vehicle.receiver_info[receiver].snr + " dB");
+        var receiver_list_sorted = Object.keys(vehicle.receiver_info).sort();
+
+        for(var receiver_idx in receiver_list_sorted){
+            var receiver = receiver_list_sorted[receiver_idx];
+            _new_call = "- " + vehicle.receiver_info[receiver].callsign;
+            tempFields = [];
+            if(vehicle.receiver_info[receiver].hasOwnProperty('snr')){
+                tempFields.push(vehicle.receiver_info[receiver].snr + " dB");
+            }
+            if(vehicle.receiver_info[receiver].hasOwnProperty('rssi')){
+                tempFields.push(vehicle.receiver_info[receiver].rssi + " dBm");
+            }
+            if(vehicle.receiver_info[receiver].hasOwnProperty('frequency')){
+                tempFields.push(vehicle.receiver_info[receiver].frequency + " MHz");
+            }
+            // This makes the metadata line a little long.
+            // We probably need to find somewhere else to show the tone spacing metadata.
+            // if(vehicle.receiver_info[receiver].hasOwnProperty('tone_spacing')){
+            //     tempFields.push(vehicle.receiver_info[receiver].tone_spacing + " Hz");
+            // }
+            if(tempFields.length > 0) {
+                _new_call += " (" + tempFields.join(", ") + ")";
+            }
+            callsign_list.push(_new_call); // catch cases where there are no fields
         }
-        if(vehicle.receiver_info[receiver].hasOwnProperty('rssi')){
-            tempFields.push(vehicle.receiver_info[receiver].rssi + " dBm");
-        }
-        if(vehicle.receiver_info[receiver].hasOwnProperty('frequency')){
-            tempFields.push(vehicle.receiver_info[receiver].frequency + " MHz");
-        }
-        // This makes the metadata line a little long.
-        // We probably need to find somewhere else to show the tone spacing metadata.
-        // if(vehicle.receiver_info[receiver].hasOwnProperty('tone_spacing')){
-        //     tempFields.push(vehicle.receiver_info[receiver].tone_spacing + " Hz");
-        // }
-        if(tempFields.length > 0) {
-            _new_call += " (" + tempFields.join(", ") + ")";
-        }
-        callsign_list.push(_new_call); // catch cases where there are no fields
+        num_callsigns = callsign_list.length;
+        callsign_list = callsign_list.join("<br>");
     }
-    num_callsigns = callsign_list.length;
-    callsign_list = callsign_list.join("<br>");
-  }
 
-  if (num_callsigns > 1){
-    num_callsigns = " (" + num_callsigns + ")";
-  } else {
-    num_callsigns = "";
-  }
-
-  var timeNow = new Date();
-  //   var timeSent = convert_time(newPosition.server_time); Professional. 
-  var timeSent = convert_time(newPosition.gps_time); 
-  var timeChosen = null;
-
-  if (timeSent > timeNow) {
-      timeChosen = timeNow.getTime();
-  } else {
-      timeChosen = timeSent;
-  }
-
-  // Generate Grafana Link
-
-  // Use to-time = now, and enable refresh if the data age is < 30 min old.
-  if ((timeNow - timeSent) < (30*60*1000)){
-    var grafana_to_time = "now";
-    var grafana_refresh = "&refresh=1m";
-  } else {
-    var grafana_to_time = vehicle.positions_ts[vehicle.positions_ts.length-1];
-    var grafana_refresh = "";
-  }
-
-  var grafana_base_url = grafana_url;
-
-  // Use the default grafana URL, unless the payload is using APRS.
-  if(vehicle.vehicle_type != "car"){
-    if(vehicle.curr_position.data.hasOwnProperty('modulation')){
-        if(vehicle.curr_position.data.modulation.includes('APRS')){
-            grafana_base_url = grafana_aprs_url;
-        }
-
-        if(vehicle.curr_position.data.modulation.includes('WSPR')){
-            grafana_base_url = grafana_wspr_url;
-        }
-
-        if(vehicle.curr_position.data.modulation.includes('Wenet')){
-            grafana_base_url = grafana_wenet_url;
-        }
+    if (num_callsigns > 1){
+        num_callsigns = " (" + num_callsigns + ")";
+    } else {
+        num_callsigns = "";
     }
-    if(vehicle.curr_position.data.hasOwnProperty('comment')){
-        if(vehicle.curr_position.data.comment.includes('WSPR')){
-            grafana_base_url = grafana_wspr_url;
-        }
+
+    var timeNow = new Date();
+    //   var timeSent = convert_time(newPosition.server_time); Professional. 
+    var timeSent = convert_time(newPosition.gps_time); 
+    var timeChosen = null;
+
+    if (timeSent > timeNow) {
+        timeChosen = timeNow.getTime();
+    } else {
+        timeChosen = timeSent;
     }
-  }
 
-  // Finally generate the URL to use for the 'Plots' button.
-  // I assume Grafana maps uri parameters based on name. If not, here is the problem!!
-  var grafana_dashboard_url = grafana_base_url + "var-Payload=" + vcallsign + "&var-Serial=" + vcallsign + "&from=" + vehicle.positions_ts[0] + "&to=" + grafana_to_time + "&orgId=1" + grafana_refresh;
+    // Generate Grafana Link
 
-  var recovery_url = "https://sondehub.org/found/?serial="
-
-  // Decide if we should enable the 'Float' button.
-  // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
-  var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
-
-  if(vehicle.vehicle_type != "car"){
-    if(vehicle.curr_position.data.hasOwnProperty('modulation')){
-        if(vehicle.curr_position.data.modulation.includes('WSPR')){
-            float_button_enabled = true;
-        }
+    // Use to-time = now, and enable refresh if the data age is < 30 min old.
+    if ((timeNow - timeSent) < (30*60*1000)){
+        var grafana_to_time = "now";
+        var grafana_refresh = "&refresh=1m";
+    } else {
+        var grafana_to_time = vehicle.positions_ts[vehicle.positions_ts.length-1];
+        var grafana_refresh = "";
     }
-    if(vehicle.curr_position.data.hasOwnProperty('comment')){
-        if(vehicle.curr_position.data.comment.includes('WSPR')){
-            float_button_enabled = true;
+
+    var grafana_base_url = grafana_url;
+
+    // Decide if we should enable the 'Float' button.
+    // Enable this based on either a very low ascent rate, or if the payload is using WSPR (in which case it's likely a picoballoon)
+    var float_button_enabled = (newPosition.gps_alt > 3000 && vehicle.ascent_rate < 1 && vehicle.ascent_rate > -1);
+
+    // Use the default grafana URL, unless the payload is using APRS.
+    if(vehicle.vehicle_type != "car"){
+        if(vehicle.curr_position.data.hasOwnProperty('modulation')){
+            if(vehicle.curr_position.data.modulation.includes('APRS')){
+                grafana_base_url = grafana_aprs_url;
+            }
+
+            if(vehicle.curr_position.data.modulation.includes('WSPR')){
+                grafana_base_url = grafana_wspr_url;
+                float_button_enabled = true;
+            }
+
+            if(vehicle.curr_position.data.modulation.includes('Wenet')){
+                grafana_base_url = grafana_wenet_url;
+            }
+        }
+        if(vehicle.curr_position.data.hasOwnProperty('comment')){
+            if(vehicle.curr_position.data.comment.includes('WSPR')){
+                grafana_base_url = grafana_wspr_url;
+                float_button_enabled = true;
+            }
         }
     }
-  }
 
-  //desktop
-  var a = '<div class="header">' +
-            '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
-            '<canvas class="graph"></canvas>' +
-            '<i class="arrow"></i></div>' +
-            '<div class="data">' +
-            '<div class="buttons">' +
-            '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
-            '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
-            ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') + 
-            ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
-            ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '"">Float</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')"">Found</span>' : '') +
-            '</div>' +
-            '<div class="left">' +
-            '<dl>';
-  //mobile
-  var aa = '<div class="header">' +
-            '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
-            '<canvas class="graph"></canvas>' +
-            '<i class="arrow"></i></div>' +
-            '<div class="data">' +
-            '<img class="'+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
-            '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + ' style="top:55px">Path</span>' +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')" style="top:55px">SkewT</span>' : '') +
-            ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')" style="top:85px">Share</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')" style="top:115px">Plots</span>' : '') + 
-            ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '" style="top:145px">Float</span>' : '') +
-            ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')" style="top:145px">Found</span>' : '') +
-            '<div class="left">' +
-            '<dl>';
-  var b    = '</dl>' +
-           '</div>' + // right
-           '</div>' + // data
-           '';
-  var c    = '<dt class="receivers">Received <i class="friendly-dtime" data-timestamp='+timeChosen+'></i> via' + num_callsigns + ':</dt><dd class="receivers">' +
-           callsign_list + '</dd>';
+    // Finally generate the URL to use for the 'Plots' button.
+    // I assume Grafana maps uri parameters based on name. If not, here is the problem!!
+    var grafana_dashboard_url = grafana_base_url + "var-Payload=" + vcallsign + "&var-Serial=" + vcallsign + "&from=" + vehicle.positions_ts[0] + "&to=" + grafana_to_time + "&orgId=1" + grafana_refresh;
 
-  if(!newPosition.callsign) c = '';
+    var recovery_url = "https://sondehub.org/found/?serial="
+
+    var a = '<div class="header">' +
+                '<span>' + sonde_type + vcallsign + ' <i class="icon-target"></i></span>' +
+                '<canvas class="graph"></canvas>' +
+                '<i class="arrow"></i></div>' +
+                '<div class="data">' +
+                '<img class="vehicle-icon '+((vehicle.vehicle_type=="car")?'car':'')+'" src="'+image+'" />' +
+                '<div class="buttons">' +
+                '<span class="amateur-element vbutton path '+((vehicle.polyline_visible) ? 'active' : '')+'" data-vcallsign="'+vcallsign+'"' + '>Path</span>' +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + skewt_url + encodeURIComponent(vcallsign) + '\')">SkewT</span>' : '') +
+                ((vehicle.vehicle_type!="car" && navigator.canShare) ? '<span class="sbutton" onclick="shareVehicle(\'' + vcallsign + '\')">Share</span>' : '') + 
+                ((vehicle.vehicle_type!="car") ? '<span class="sbutton" onclick="openURL(\'' + grafana_dashboard_url + '\')">Plots</span>' : '') + 
+                ((vehicle.vehicle_type!="car" && float_button_enabled) ? '<span class="amateur-element sbutton hysplit '+((vehicle.prediction_hysplit_visible) ? 'active' : '')+'" data-vcallsign="' + vcallsign + '">Float</span>' : '') +
+                ((vehicle.vehicle_type!="car") ? '<span class="professional-element sbutton" onclick="openURL(\'' + recovery_url + encodeURIComponent(vcallsign) + '\')">Found</span>' : '') +
+                '</div>' +
+                '<div class="left">' +
+                '<dl>';
+
+    var b    = '</dl>' +
+            '</div>' + // right
+            '</div>' + // data
+            '';
+    var c    = '<dt class="receivers">Received <i class="friendly-dtime" data-timestamp='+timeChosen+'></i> via' + num_callsigns + ':</dt><dd class="receivers">' +
+            callsign_list + '</dd>';
+
+    if(!newPosition.callsign) c = '';
 
 
-  // mid for portrait
-  var p    = '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
-           '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
-           c +// receivers if any
-           '</dl>' +
-           '</div>' + // left
-           '<div class="right">' +
-           '<dl>' +
-           ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
-           '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
-           '<dt>'+text_alt_max+'</dt><dd>max alt</dd>' +
-           '';
-  // mid for landscape
-  var l    = ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+' '+hrate_text+'</dt><dd>rate v|h</dd>') +
-           '<dt>'+text_alt+' ('+text_alt_max+')</dt><dd>altitude (max)</dd>' +
-           '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
-           '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
-           // Enabling use of the larger data store 
-           // habitat_data(vehicle.data_fields, vehicle.data_fields_age, newPosition.gps_timestamp) + // Professional Only
-           // habitat_data(newPosition.data) + // Amateur Only
-           // newPosition.data seems to always be the same as vehicle.data_fields, except when it's null, and then vehicle.data_fields is an empty object
-           habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
-           c + // receivers if any
-           '';
+    // mid for portrait
+    var p    = ((vehicle.vehicle_type == "car") ? '' : '<dt class="desktop-mode">'+ascent_text+' '+hrate_text+'</dt><dd class="desktop-mode">rate v|h</dd>') +
+            '<dt class="desktop-mode">'+text_alt+' ('+text_alt_max+')</dt><dd class="desktop-mode">altitude (max)</dd>' +
+            '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
+            '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
+            habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
+            c +// receivers if any
+            '</dl>' +
+            '</div>' + // left
+            '<div class="right mobile-mode">' +
+            '<dl>' +
+            ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
+            '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
+            '<dt>'+text_alt_max+'</dt><dd>max alt</dd>' +
+            '';
 
-  // update html
-  $('.portrait .vehicle'+vehicle.uuid).html(aa + p + b);
-  $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
+    // update html
+    var row = document.querySelector('#main .vehicle-list .row.vehicle'+vehicle.uuid);
+    row.innerHTML = a + p + b;
 
-  // redraw canvas
-  if (vehicle.graph_data.length) {
-      var can = $('.vehicle'+vehicle.uuid+' .graph');
-      if (vehicle.vehicle_type!="car") {
-        drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-      } else {
-        drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-      }
-  }
+    // redraw canvas
+    if (vehicle.graph_data.length) {
+        var can = $('.vehicle'+vehicle.uuid+' .graph');
+        drawAltitudeProfile(can.get(0), vehicle.graph_data[0], vehicle.max_alt, true);
+    }
 
-  // mark vehicles as redrawn
-  vehicle.updated = false;
+    var callsign = row.getAttribute('data-vcallsign');
+    var data = row.querySelector('.data');
+    var header = row.querySelector('.header');
 
-  sidebar_update(); // In Amateur Only. I don't think it's a bad method for Pro to call.
-  
-  return true;
+    // expand/collapse data when header is clicked
+    header.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (row.classList.contains('active')) {
+            // collapse data for selected vehicle
+            removeActiveElement(row);
+
+            // disable following only we are collapsing the followed vehicle
+            if(follow_vehicle !== null && follow_vehicle == callsign) {
+                stopFollow();
+            }
+        } else {
+            // auto scroll when expanding an item
+            if (window.innerWidth <= 480) {
+                var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
+                document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+            }
+
+            // pan to selected vehicle
+            followVehicle(callsign);
+        }
+    });
+
+    // follow vehicle by clicking on data
+    data.addEventListener("click", (event) => {
+        event.stopPropagation();
+        followVehicle(callsign);
+    });
+
+    // Amateur. Hides / Shows Balloon's path
+    var pathButton = data.querySelector('.vbutton.path');
+    if (pathButton){
+        pathButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            if (pathButton.classList.contains("active")) {
+                removeActiveElement(pathButton);
+                set_polyline_visibility(callsign, false);
+            }
+            else {
+                addActiveElement(pathButton);
+                set_polyline_visibility(callsign, true);
+            }
+        });
+    }
+
+    // Amateur. Shows / Hides expected float?
+    var hysplitButton = data.querySelector('.sbutton.hysplit');
+    if (hysplitButton) {
+        hysplitButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            if(hysplitButton.classList.contains("active")) {
+                removeActiveElement(hysplitButton);
+                processHysplit(callsign, false);
+            }
+            else {
+                addActiveElement(hysplitButton);
+                processHysplit(callsign, true);
+            }
+        });
+    }
+
+    // mark vehicles as redrawn
+    vehicle.updated = false;
+
+    sidebar_update(); // In Amateur Only. I don't think it's a bad method for Pro to call.
+    
+    return true;
 }
 
 // Hysplit stuff is only in Amateur
@@ -2799,7 +2808,7 @@ function updatePolyline(vcallsign) {
     }
 }
 
-function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
+function drawAltitudeProfile(c1, series, alt_max, chase) {
     // Updated 2023-04-10 to make use of position time data to set 
     // the x-coordinate. This helps resolve issues with backlog vs live data.
     alt_max = (alt_max < 2000) ? 2000 : alt_max;
@@ -2816,10 +2825,8 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     }
 
     var ctx1 = c1.getContext("2d");
-    var ctx2 = c2.getContext("2d");
 
     c1 = $(c1);
-    c2 = $(c2);
 
     var ratio = window.devicePixelRatio;
     var cw1 = 180 * ratio;
@@ -2828,22 +2835,15 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     var ch2 = 40 * ratio;
 
     c1.attr('width', cw1).attr('height', ch1);
-    c2.attr('width', cw2).attr('height', ch2);
 
     if (chase) {
         ctx1.fillStyle = "#d6f0f9";
         ctx1.lineWidth = 2 * ratio;
         ctx1.strokeStyle= "#33B5F5";
-        ctx2.fillStyle = "#d6f0f9";
-        ctx2.lineWidth = 2 * ratio;
-        ctx2.strokeStyle= "#33B5F5";
     } else {
         ctx1.fillStyle = "#f9d6d6";
         ctx1.lineWidth = 2 * ratio;
         ctx1.strokeStyle= "#f53333";
-        ctx2.fillStyle = "#f9d6d6";
-        ctx2.lineWidth = 2 * ratio;
-        ctx2.strokeStyle= "#f53333";
     }
 
     //var xt1 = (cw1 - (2 * ratio)) / real_len;
@@ -2860,12 +2860,10 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
 
 
     ctx1.beginPath();
-    ctx2.beginPath();
 
     // start line at the ground, depending in the first altitude datum
     if(alt_list[0][1] < 2000) {
         ctx1.lineTo(0,ch1);
-        ctx2.lineTo(0,ch2);
     }
 
 
@@ -2877,9 +2875,7 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
             alt_time = last_time - alt_list[i][0];
 
             //ctx1.lineTo(1+((i+1)*xt1), ch1 - (alt * yt1));
-            //ctx2.lineTo(1+((i+1)*xt2), ch2 - (alt * yt2));
             ctx1.lineTo(cw1-(alt_time*xt1), ch1 - (alt * yt1));
-            ctx2.lineTo(cw2-(alt_time*xt2), ch2 - (alt * yt2));
 
             if(i+2 < len && alt_list[i+2][1] === null) i += 2;
         }
@@ -2897,9 +2893,7 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
             if(alt === null) continue;
 
             //ctx1.lineTo(1+((i+1)*xt1), ch1 - (alt * yt1));
-            //ctx2.lineTo(1+((i+1)*xt2), ch2 - (alt * yt2));
             ctx1.lineTo(cw1-(alt_time*xt1), ch1 - (alt * yt1));
-            ctx2.lineTo(cw2-(alt_time*xt2), ch2 - (alt * yt2));
         }
 
         // fix index for fill
@@ -2907,23 +2901,17 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     }
 
     ctx1.stroke();
-    ctx2.stroke();
 
     // close the path, so it can be filled
     //ctx1.lineTo(1+((i+1)*xt1), ch1);
-    //ctx2.lineTo(1+((i+1)*xt2), ch2);
     end_x1 = cw1 - (last_time - alt_list[len-1][0])*xt1;
     end_x2 = cw2 - (last_time - alt_list[len-1][0])*xt2;
     
     ctx1.lineTo(end_x1, ch1);
-    ctx2.lineTo(end_x2, ch2);
     ctx1.lineTo(0,ch1);
-    ctx2.lineTo(0,ch2);
 
     ctx1.closePath();
-    ctx2.closePath();
     ctx1.fill();
-    ctx2.fill();
 }
 
 // infobox
@@ -3410,6 +3398,7 @@ function addPosition(position) {
         var polyline_visible = false;
         var horizon_circle_title = null;
         var subhorizon_circle_title = null;
+
         if(vcallsign.search(/(chase)/i) != -1) {
             if (offline.get("opt_hide_chase") ){ // Professional Only
                 return
@@ -3436,18 +3425,8 @@ function addPosition(position) {
             } else {
                 marker_rotate_setup(marker, image_src);
             }
-            marker.addTo(map).on('click', onClick);
+            marker.addTo(map).on('click', onVehicleClick);
 
-            // Scroll list stuff here.
-            function onClick(e) {
-                _vehicle_id = e.target.options.title;
-                _vehicle_idname = ".vehicle"+vehicles[_vehicle_id].uuid;
-                $(_vehicle_idname).addClass('active');
-                $(_vehicle_idname + ":visible")[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
-                panTo(vcallsign);
-                clearTimeout(periodical_focus_new);
-                refreshSingleNew(_vehicle_id);
-            };
 
             polyline = [
                 new L.Wrapped.Polyline(point, {
@@ -3464,15 +3443,17 @@ function addPosition(position) {
                 colorHash += vcallsign.charCodeAt(i);
             }
 
-            if (wvar.indexColouring) {
-                color_index = balloon_index++ % balloon_colors.length; // Amateur
-            }
-            else if (wvar.nena) {
+            if (wvar.nena) {
                 // All the balloon are red.
                 balloon_colors = ["#ff0000"]
                 color_index = 0;
             }
+            else if (wvar.indexColouring) {
+                balloon_colors = default_balloon_colors;
+                color_index = balloon_index++ % balloon_colors.length; // Amateur
+            }
             else {
+                balloon_colors = default_balloon_colors;
                 color_index = colorHash % balloon_colors.length; // Professional
             }
 
@@ -3508,16 +3489,7 @@ function addPosition(position) {
                 title: tempTitle,
                 zIndexOffset: Z_PAYLOAD,
                 payload: vcallsign
-            }).addTo(map).on('click', onClick);
-
-            // Scroll list stuff here.
-            function onClick(e) {
-                $(".row.active").removeClass('active');
-                _vehicle_idname = ".vehicle"+vehicles[e.target.options.payload].uuid;
-                $(_vehicle_idname).addClass('active');
-                $(_vehicle_idname + ":visible")[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
-                followVehicle($(_vehicle_idname).attr('data-vcallsign'));
-            };
+            }).addTo(map).on('click', onVehicleClick);
 
             marker.shadow = marker_shadow;
             marker.balloonColor = balloon_colors[color_index];
@@ -4330,29 +4302,33 @@ var ajax_inprogress_single_new = false;
 var ajax_positions_first_update_complete = false; // Amateur
 
 function refresh() {
-  if(ajax_inprogress) {
-    clearTimeout(periodical);
-    periodical = setTimeout(refresh, 2000);
-    return;
-  }
-
-  ajax_inprogress = true;
-
-  $("#stText").text("loading |");
-
-  var mode = wvar.mode;
-
-  if (wvar.query) {
-    var data_str = "duration=" + mode + "&payload_callsign=" + encodeURIComponent(wvar.query); // Amateur
-   
-    if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
-        var data_str = "duration=3d&serial=" + encodeURIComponent(wvar.query);
+    if(ajax_inprogress) {
+        clearTimeout(periodical);
+        periodical = setTimeout(refresh, 2000);
+        return;
     }
-    setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
-  } else {
+
+    ajax_inprogress = true;
+
+    if (stText) {
+        stText.innerText = "loading |";
+    }
+
+    var mode = wvar.mode;
     var data_str = "duration=" + mode;
-    setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
-  }
+
+    if (wvar.query) {
+        if (isProfessional() && sondePrefix.indexOf(wvar.query) == -1) { // Professional
+            data_str += "&serial=" + wvar.query;
+        }
+        else {
+            data_str += "&payload_callsign=" + wvar.query;
+            setLongTimePeriods(true); // Amateur - But I've disabled that functionality on Professional
+        }
+    }
+    else {
+        setLongTimePeriods(false); // Amateur - But I've disabled that functionality on Professional
+    }
 
   ajax_positions = $.ajax({
     type: "GET",
@@ -4371,12 +4347,15 @@ function refresh() {
                 response = formatData(data, false); // Amateur doesn't have 2nd parameter
                 update(response, true);   
             }
-            clearInterval(checkLoadedTimer)
+            if (wvar.focus) {
+                followVehicle(wvar.focus, false, true);
+            }
+            clearInterval(checkLoadedTimer);
         }
       }, 50)
     },
     error: function() {
-        $("#stText").text("poll error |");
+        stText.innerText = "poll error |";
         document.getElementById("timeperiod").disabled = false; // Amateur Only
         ajax_inprogress = false;
     },
@@ -4395,7 +4374,7 @@ function refresh() {
             ajax_positions_first_update_complete = true;
         } 
 
-        if(wvar.query){ // Amateur Only 
+        if (wvar.query){ // Amateur Only 
             // If we have a query, pan the map to cover the payloads in that query.
             var vehicle_query = wvar.query.replace(/;/g,',').split(',');
             var query_positions = [];
@@ -4409,85 +4388,10 @@ function refresh() {
                 map.fitBounds(query_positions, {'maxZoom': 8});
             }
         }
-
     }
   });
 }
 
-function refreshSingle(serial) { // Amateur Only 
-    if(ajax_inprogress_single) {
-        clearTimeout(periodical_focus);
-        periodical_focus = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-  
-    ajax_inprogress_single = true;
-
-    $("#stText").text("loading |");
-  
-    var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
-  
-    ajax_positions_single = $.ajax({
-      type: "GET",
-      url: data_url,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-        $("#stText").text("");
-      },
-      error: function() {
-        $("#stText").text("error |");
-        ajax_inprogress_single = false;
-        document.getElementById("timeperiod").disabled = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus);
-          ajax_inprogress_single = false;
-          document.getElementById("timeperiod").disabled = false;
-      }
-    });
-}
-
-function refreshSingleNew(serial) {
-    if(ajax_inprogress_single_new) {
-        clearTimeout(periodical_focus_new);
-        periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
-        return;
-    }
-
-    if (serial.includes("_chase")) {
-        if (!offline.get("opt_hide_chase")) {
-            refreshNewReceivers(false, serial.replace("_chase", ""));
-        }
-        return;
-    }
-  
-    ajax_inprogress_single_new = true;
-
-    // Only request backlog data from the current time period.
-    var mode = wvar.mode;
-    var data_str = "duration=" + mode + "&payload_callsign=" + serial;
-
-
-    ajax_positions_single_new = $.ajax({
-      type: "GET",
-      url: newdata_url,
-      data: data_str,
-      dataType: "json",
-      success: function(data, textStatus) {
-        response = formatData(data);
-        update(response, true);
-      },
-      error: function() {
-        ajax_inprogress_single_new = false;
-      },
-      complete: function(request, textStatus) {
-          clearTimeout(periodical_focus_new);
-          ajax_inprogress_single_new = false;
-      }
-    });
-}
 
 live_data_buffer = {positions:{position:[]}}
 function liveData() {
@@ -4534,16 +4438,16 @@ function liveData() {
         }
 
         clientConnected = true;
-        $("#stText").text("websocket |");
+        stText.innerText = "websocket |";
     };
 
     function connectionError(error) {
-        $("#stText").text("conn. error |");
+        stText.innerText = "conn. error |";
         clientConnected = false;
         clientActive = false;
-        if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.add('friendly-dtime');
-            $("#updatedText").text(" Updated: ");
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.add('friendly-dtime');
+            updatedText.innerText = " Updated: ";
         }
         refresh();
     };
@@ -4552,9 +4456,9 @@ function liveData() {
         if (responseObject.errorCode !== 0) {
             clientConnected = false;
             clientActive = false;
-            if (!document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-                document.getElementById("stTimer").classList.add('friendly-dtime');
-                $("#updatedText").text(" Updated: ");
+            if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+                stTimer.classList.add('friendly-dtime');
+                updatedText.innerText = " Updated: ";
             }
             refresh();
         }
@@ -4565,16 +4469,16 @@ function liveData() {
         setTimeout(function(){
             messageRate -= 1;
           }, (1000 * messageRateAverage));
-        if ( document.getElementById("stTimer").classList.contains('friendly-dtime') ) {
-            document.getElementById("stTimer").classList.remove('friendly-dtime');
+        if (stTimer && !stTimer.classList.contains('friendly-dtime') ) {
+            stTimer.classList.remove('friendly-dtime');
         }
         var tracking_sondes = clientTopic.length;
         if (clientTopic[0] = "sondes-new/#"){ // need to subtract one if we are subbed to the slow feed // Only in Professional
             tracking_sondes = tracking_sondes - 1;
         }
 
-        $("#stTimer").text(Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes");
-        $("#updatedText").text(" ");
+        stTimer.innerText = Math.round(messageRate/10) + " msg/s " + tracking_sondes + " sondes";
+        updatedText.innerText = " ";
         try {
             if (clientActive) {
                 if(message.topic.startsWith("amateur-listener") || message.topic.startsWith("listener")){
@@ -4648,7 +4552,7 @@ function liveData() {
                         var test = formatData(frame, true); // Amateur didn't have 2nd parameter
                         if (clientActive) {
                             live_data_buffer.positions.position.push.apply(live_data_buffer.positions.position,test.positions.position)
-                            $("#stText").text("websocket |");
+                            stText.innerText = "websocket |";
                         }
                     }
                 }
@@ -4671,7 +4575,7 @@ setInterval(function(){
 // Event listener to update on page resume from suspend.
 document.addEventListener('resume', refresh);
 
-function refreshSingle(serial) { // Only in Professional
+function refreshSingle(serial) {
     if(ajax_inprogress_single) {
         clearTimeout(periodical_focus);
         periodical_focus = setTimeout(refreshSingle, 2000, serial);
@@ -4680,7 +4584,7 @@ function refreshSingle(serial) { // Only in Professional
   
     ajax_inprogress_single = true;
 
-    $("#stText").text("loading |");
+    stText.innerText = "loading |";
   
     var data_url = "https://api.v2.sondehub.org/sonde/" + encodeURIComponent(serial);
   
@@ -4700,17 +4604,19 @@ function refreshSingle(serial) { // Only in Professional
         }, 50)
       },
       error: function() {
-        $("#stText").text("error |");
+        stText.innerText = "error |";
         ajax_inprogress_single = false;
+        document.getElementById("timeperiod").disabled = false;
       },
       complete: function(request, textStatus) {
           clearTimeout(periodical_focus);
           ajax_inprogress_single = false;
+          document.getElementById("timeperiod").disabled = false;
       }
     });
 }
 
-function refreshSingleNew(serial) { // Only in Professional
+function refreshSingleNew(serial) {
     if(ajax_inprogress_single_new) {
         clearTimeout(periodical_focus_new);
         periodical_focus_new = setTimeout(refreshSingle, 2000, serial);
@@ -4725,11 +4631,15 @@ function refreshSingleNew(serial) { // Only in Professional
     }
   
     ajax_inprogress_single_new = true;
+
+    // Only request backlog data from the current time period.
+    var mode = wvar.mode;
+    var data_str = "duration=" + mode;
     
     if (isProfessional()) {
-        var data_str = "duration=3d&serial=" + serial;
+        data_str += "&serial=" + serial;
     } else {
-        var data_str = "duration=3d&payload_callsign=" + serial;
+        data_str += "&payload_callsign=" + serial;
     }
 
     var xhr = new XMLHttpRequest();
@@ -4989,7 +4899,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#CD7F32",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "bronze receiverInfoBox" }).setContent(receiver.description);
         } else if (pledges[receiver.name].icon == "silver") {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -4997,7 +4907,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#C0C0C0",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "silver receiverInfoBox" }).setContent(receiver.description);
         } else {
             receiver.marker = new L.CircleMarker(latlng, {
                 radius: Math.min(map.getZoom(),6*1.3), // Professional
@@ -5005,7 +4915,7 @@ function updateReceiverMarker(receiver) {
                 fillOpacity: 0.6,
                 color: "#FFD700",
             });
-            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold" }).setContent(receiver.description);
+            receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "gold receiverInfoBox" }).setContent(receiver.description);
         };
     } else {
         receiver.marker = new L.CircleMarker(latlng, {
@@ -5014,7 +4924,7 @@ function updateReceiverMarker(receiver) {
             fillOpacity: 0.6,
             color: "#008000",
         });
-        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false }).setContent(receiver.description);
+        receiver.infobox = new L.popup({ autoClose: false, closeOnClick: false, className: "receiverInfoBox"}).setContent(receiver.description);
     }
     
     receiver.marker.bindPopup(receiver.infobox);
@@ -5615,10 +5525,9 @@ function zoom_on_payload() {
     focusVehicle(vcallsign); // Professional ONly
 
     // expand list element
-    $('.vehicle'+target.uuid).addClass('active');
-
-    // scroll list to the expanded element
-    $('.vehicle'+target.uuid)[0].scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" })
+    var row = document.querySelector('.vehicle'+target.uuid);
+    row.classList.add('active');
+    row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })
 
     zoomed_in = true;
 }
@@ -5626,3 +5535,11 @@ function zoom_on_payload() {
 function isInt(n) {
    return n % 1 === 0;
 }
+
+// Scroll list stuff here.
+function onVehicleClick(e) {
+    // payload is for balloon. title is for chasecar
+    var _vehicle_id = e.target.options.payload ?? e.target.options.title;
+
+    followVehicle(_vehicle_id, !wvar.zoom, true);
+};

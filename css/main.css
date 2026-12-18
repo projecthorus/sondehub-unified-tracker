@@ -23,7 +23,7 @@ html, body {
     padding: 0;
     width: 100%;
     height: 100%;
-    overflow: hidden;
+    overflow: clip;
     -webkit-touch-action: none;
     -khtml-touch-action: none;
     -moz-touch-action: none;
@@ -207,6 +207,7 @@ header > div {
     padding: 0;
     height: 100%;
     width: 100%;
+    transition: height 0.5s;
 }
 #main {
     float: left;
@@ -284,12 +285,6 @@ header .search form input[type='submit'] {
 
 #main .data {
     cursor: url('../img/openhand.cur'), row-resize;
-}
-
-#main.drag,
-#main.drag .data,
-#main.drag .header {
-    cursor: url('../img/closedhand.cur'), row-resize;
 }
 
 #main .header {
@@ -381,8 +376,7 @@ header .search form input[type='submit'] {
     padding: 0;
     position: relative;
 }
-#main .row .header {
-}
+
 #main .row .data {
     display: none;
     width: calc(100% - 5px);
@@ -397,7 +391,6 @@ header .search form input[type='submit'] {
 }
 #main .row.active .data { 
     display: inline-block; 
-    min-height: 190px; /* Amateur */
 }
 #main .row .data .left,
 #main .row .data .buttons,
@@ -507,7 +500,6 @@ header .search form input[type='submit'] {
     width: 280px;
     display: block;
     margin: 5px;
-    vertical-align: middle;
     position: relative;
 }
 .slimContainer .row.info {
@@ -524,6 +516,9 @@ header .search form input[type='submit'] {
 }
 .slimContainer .row > span.r {
     float: right;
+}
+.slimContainer a.sponsor img {
+    max-width: 200px;
 }
 
 /* iOS styled switch buttons
@@ -720,7 +715,7 @@ header .search form input[type='submit'] {
     text-shadow: -1px 0 white, 0 1px white, 1px 0 white, 0 -1px white;
 }
 
-.leaflet-popup-content { /* hack to unset the width leaflet appends to the element*/
+.receiverInfoBox .leaflet-popup-content { /* hack to unset the width leaflet appends to the element*/
   width: fit-content !important;
   text-wrap: nowrap;
 }
@@ -784,7 +779,24 @@ header .search form input[type='submit'] {
     height: 256.5px !important;
 }
 
-@media only screen and (min-width: 900px) {
+#main .row .data .vbutton,
+#main .row .data .sbutton {
+    float: right;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-left: 4px;
+}
+
+#main .data .buttons, 
+#main .data .vehicle-icon {
+    float: right;
+    width: calc(15% - 5px);
+    margin-top: 5px;
+    margin-right: 5px;
+    clear: both;
+}
+
+@media only screen and (min-width: 901px) {
     .flatpage {
         float: right;
         position: relative;
@@ -795,6 +807,13 @@ header .search form input[type='submit'] {
         box-shadow: 2px 0px 8px 0px #555;
         overflow-x: hidden;
         z-index: 3;
+    }
+}
+
+@media only screen and (max-width: 900px) {
+    .slimContainer {
+        margin: 20px 20px;
+        width: auto;
     }
 }
 
@@ -826,8 +845,8 @@ header .search form input[type='submit'] {
 }
 
 @media only screen and (min-width: 481px) {
-    .portrait { display: none; }
-    .landscape { display: block; }
+    .mobile-mode { display: none; }
+    .desktop-mode { display: block; }
     #telemetry_graph {
         display: block;
         float: right;
@@ -871,22 +890,8 @@ header .search form input[type='submit'] {
         padding-bottom: 5px;
     }
     #main .data .left {
-        float: left;
         width: calc(80% - 2px);
         margin-left: 2px;
-    }
-    #main .data .buttons {
-        float: right;
-        width: calc(15% - 5px);
-        margin-top: 5px;
-        margin-right: 5px;
-    }
-    #main .row .data .vbutton,
-    #main .row .data .sbutton {
-        float: right;
-        margin-top: 4px;
-        margin-right: 4px;
-        margin-left: 4px;
     }
     #main .data dl > dt {
         color: #000;
@@ -907,8 +912,8 @@ header .search form input[type='submit'] {
     }
 }
 @media only screen and (max-width: 480px) {
-    .portrait { display: block; }
-    .landscape { display: none; }
+    .mobile-mode { display: block; }
+    .desktop-mode { display: none; }
     #map{
         height: 225px;
     }
@@ -925,7 +930,6 @@ header .search form input[type='submit'] {
     }
     #main .row .data .vbutton,
     #main .row .data .sbutton {
-        position: absolute;
         right: 5px;
         border: 1px solid #ccc;
     }
@@ -936,7 +940,10 @@ header .search form input[type='submit'] {
     #main .data .right {
         float: right;
         padding-right: 10px;
-        width: 30%;
+        width: 20%;
+    }
+    #main .data .buttons {
+        width: 10%;
     }
     #main .data dl > dt {
         color: #000;
