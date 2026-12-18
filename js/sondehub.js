@@ -1984,11 +1984,9 @@ function updateVehicleInfo(vcallsign, newPosition) {
     // if (vehicle["vehicle_type"] == "car") {
     if (elm.length === 0) {
         if (vehicle.vehicle_type!="car") { // Amateur didn't have vehicle uuid
-            $('.portrait').prepend('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-            $('.landscape').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+            $('#main .vehicle-list').prepend('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
         } else {
-            $('.portrait').append('<div id="pv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
-            $('.landscape').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
+            $('#main .vehicle-list').append('<div id="lv'+vehicle.uuid+'" class="row vehicle'+vehicle.uuid+'" data-vcallsign="'+vcallsign+'"></div>');
         }
 
     // Professional had this if else block here, amateur has it something further along
@@ -2244,17 +2242,12 @@ function updateVehicleInfo(vcallsign, newPosition) {
             '';
 
     // update html
-    $('.portrait .vehicle'+vehicle.uuid).html(a + p + b);
-    $('.landscape .vehicle'+vehicle.uuid).html(a + p + b);
+    $('#main .vehicle-list .vehicle'+vehicle.uuid).html(a + p + b);
 
     // redraw canvas
     if (vehicle.graph_data.length) {
         var can = $('.vehicle'+vehicle.uuid+' .graph');
-        if (vehicle.vehicle_type!="car") {
-            drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-        } else {
-            drawAltitudeProfile(can.get(0), can.get(1), vehicle.graph_data[0], vehicle.max_alt, true);
-        }
+        drawAltitudeProfile(can.get(0), vehicle.graph_data[0], vehicle.max_alt, true);
     }
 
     var rows = document.querySelectorAll('#main .row.vehicle'+vehicle.uuid);
@@ -2320,8 +2313,8 @@ function updateVehicleInfo(vcallsign, newPosition) {
                 addActiveElement(row);
 
                 // auto scroll when expanding an item
-                if(document.querySelector('.portrait').checkVisibility()) {
-                    var eName = ".portrait" + " ." + row.className.match(/vehicle\d+/)[0];
+                if(window.innerWidth <= 480) {
+                    var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
                     document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
                 }
 
@@ -2816,7 +2809,7 @@ function updatePolyline(vcallsign) {
     }
 }
 
-function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
+function drawAltitudeProfile(c1, series, alt_max, chase) {
     // Updated 2023-04-10 to make use of position time data to set 
     // the x-coordinate. This helps resolve issues with backlog vs live data.
     alt_max = (alt_max < 2000) ? 2000 : alt_max;
@@ -2833,10 +2826,8 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     }
 
     var ctx1 = c1.getContext("2d");
-    var ctx2 = c2.getContext("2d");
 
     c1 = $(c1);
-    c2 = $(c2);
 
     var ratio = window.devicePixelRatio;
     var cw1 = 180 * ratio;
@@ -2845,22 +2836,15 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     var ch2 = 40 * ratio;
 
     c1.attr('width', cw1).attr('height', ch1);
-    c2.attr('width', cw2).attr('height', ch2);
 
     if (chase) {
         ctx1.fillStyle = "#d6f0f9";
         ctx1.lineWidth = 2 * ratio;
         ctx1.strokeStyle= "#33B5F5";
-        ctx2.fillStyle = "#d6f0f9";
-        ctx2.lineWidth = 2 * ratio;
-        ctx2.strokeStyle= "#33B5F5";
     } else {
         ctx1.fillStyle = "#f9d6d6";
         ctx1.lineWidth = 2 * ratio;
         ctx1.strokeStyle= "#f53333";
-        ctx2.fillStyle = "#f9d6d6";
-        ctx2.lineWidth = 2 * ratio;
-        ctx2.strokeStyle= "#f53333";
     }
 
     //var xt1 = (cw1 - (2 * ratio)) / real_len;
@@ -2877,12 +2861,10 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
 
 
     ctx1.beginPath();
-    ctx2.beginPath();
 
     // start line at the ground, depending in the first altitude datum
     if(alt_list[0][1] < 2000) {
         ctx1.lineTo(0,ch1);
-        ctx2.lineTo(0,ch2);
     }
 
 
@@ -2894,9 +2876,7 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
             alt_time = last_time - alt_list[i][0];
 
             //ctx1.lineTo(1+((i+1)*xt1), ch1 - (alt * yt1));
-            //ctx2.lineTo(1+((i+1)*xt2), ch2 - (alt * yt2));
             ctx1.lineTo(cw1-(alt_time*xt1), ch1 - (alt * yt1));
-            ctx2.lineTo(cw2-(alt_time*xt2), ch2 - (alt * yt2));
 
             if(i+2 < len && alt_list[i+2][1] === null) i += 2;
         }
@@ -2914,9 +2894,7 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
             if(alt === null) continue;
 
             //ctx1.lineTo(1+((i+1)*xt1), ch1 - (alt * yt1));
-            //ctx2.lineTo(1+((i+1)*xt2), ch2 - (alt * yt2));
             ctx1.lineTo(cw1-(alt_time*xt1), ch1 - (alt * yt1));
-            ctx2.lineTo(cw2-(alt_time*xt2), ch2 - (alt * yt2));
         }
 
         // fix index for fill
@@ -2924,23 +2902,17 @@ function drawAltitudeProfile(c1, c2, series, alt_max, chase) {
     }
 
     ctx1.stroke();
-    ctx2.stroke();
 
     // close the path, so it can be filled
     //ctx1.lineTo(1+((i+1)*xt1), ch1);
-    //ctx2.lineTo(1+((i+1)*xt2), ch2);
     end_x1 = cw1 - (last_time - alt_list[len-1][0])*xt1;
     end_x2 = cw2 - (last_time - alt_list[len-1][0])*xt2;
     
     ctx1.lineTo(end_x1, ch1);
-    ctx2.lineTo(end_x2, ch2);
     ctx1.lineTo(0,ch1);
-    ctx2.lineTo(0,ch2);
 
     ctx1.closePath();
-    ctx2.closePath();
     ctx1.fill();
-    ctx2.fill();
 }
 
 // infobox
