@@ -1559,12 +1559,12 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
 
       if(typeof alternative == 'boolean' && alternative) {
         // This never gets called? We never seem to pass the alternative argument... (Sondehub Pro Comment)
-          output += "<div><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
+          output += "<div class='landscape-mode'><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
       } else {
           if (tooltip != "") {
-            output += "<dt>" + v + suffix + "</dt><dd>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
+            output += "<dt class='landscape-mode'>" + v + suffix + "</dt><dd class='landscape-mode'>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
           } else {
-            output += "<dt>" + v + suffix + "</dt><dd>" + name + "</dd>";
+            output += "<dt class='landscape-mode'>" + v + suffix + "</dt><dd class='landscape-mode'>" + name + "</dd>";
           }
       }
     }
@@ -2228,33 +2228,24 @@ function updateVehicleInfo(vcallsign, newPosition) {
 
 
     // mid for portrait
-    var p    = '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
+    var p    = ((vehicle.vehicle_type == "car") ? '' : '<dt class="landscape-mode">'+ascent_text+' '+hrate_text+'</dt><dd class="landscape-mode">rate v|h</dd>') +
+            '<dt class="landscape-mode">'+text_alt+' ('+text_alt_max+')</dt><dd class="landscape-mode">altitude (max)</dd>' +
+            '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
             '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
+            habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
             c +// receivers if any
             '</dl>' +
             '</div>' + // left
-            '<div class="right">' +
+            '<div class="right portrait-mode">' +
             '<dl>' +
             ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+'<br/>'+hrate_text+'</dt><dd>rate v|h</dd>') +
             '<dt>'+text_alt+'</dt><dd>altitude</dd>' +
             '<dt>'+text_alt_max+'</dt><dd>max alt</dd>' +
             '';
-    // mid for landscape
-    var l    = ((vehicle.vehicle_type == "car") ? '' : '<dt>'+ascent_text+' '+hrate_text+'</dt><dd>rate v|h</dd>') +
-            '<dt>'+text_alt+' ('+text_alt_max+')</dt><dd>altitude (max)</dd>' +
-            '<dt>'+formatDate(stringToDateUTC(newPosition.gps_time))+'</dt><dd>datetime (viewer local)</dd>' +
-            '<dt>'+coords_text+'</dt><dd>coordinates</dd>' +
-            // Enabling use of the larger data store 
-            // habitat_data(vehicle.data_fields, vehicle.data_fields_age, newPosition.gps_timestamp) + // Professional Only
-            // habitat_data(newPosition.data) + // Amateur Only
-            // newPosition.data seems to always be the same as vehicle.data_fields, except when it's null, and then vehicle.data_fields is an empty object
-            habitat_data(isProfessional() ? vehicle.data_fields: newPosition.data, vehicle.data_fields_age, newPosition.gps_timestamp) + 
-            c + // receivers if any
-            '';
 
     // update html
     $('.portrait .vehicle'+vehicle.uuid).html(a + p + b);
-    $('.landscape .vehicle'+vehicle.uuid).html(a + l + b);
+    $('.landscape .vehicle'+vehicle.uuid).html(a + p + b);
 
     // redraw canvas
     if (vehicle.graph_data.length) {
