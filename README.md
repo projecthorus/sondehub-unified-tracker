@@ -36,8 +36,10 @@ Pull requests are welcome.
 
 ## Installation
 
+> {TYPE} is required, either 'PROFESSIONAL' for [SondeHub Tracker](https://sondehub.org/), or 'AMATEUR' for [SondeHub Amateur](https://amateur.sondehub.org/)
+
     $ git clone https://github.com/projecthorus/sondehub-unified-tracker.git
-    $ ./build.sh
+    $ ./build.sh {TYPE}
     $ python serve.py
 
 Visit [http://localhost:8000](http://localhost:8000) to view the local version of the tracker!
