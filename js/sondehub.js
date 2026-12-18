@@ -4358,7 +4358,10 @@ function refresh() {
                 response = formatData(data, false); // Amateur doesn't have 2nd parameter
                 update(response, true);   
             }
-            clearInterval(checkLoadedTimer)
+            if (wvar.focus) {
+                followVehicle(wvar.focus, false, true);
+            }
+            clearInterval(checkLoadedTimer);
         }
       }, 50)
     },
@@ -4382,7 +4385,7 @@ function refresh() {
             ajax_positions_first_update_complete = true;
         } 
 
-        if(wvar.query){ // Amateur Only 
+        if (wvar.query){ // Amateur Only 
             // If we have a query, pan the map to cover the payloads in that query.
             var vehicle_query = wvar.query.replace(/;/g,',').split(',');
             var query_positions = [];
@@ -4396,7 +4399,6 @@ function refresh() {
                 map.fitBounds(query_positions, {'maxZoom': 8});
             }
         }
-
     }
   });
 }
