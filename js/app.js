@@ -124,7 +124,7 @@ function lhash_update(history_step) {
                 "," + roundNumber(latlng.lng, 5);
     }
 
-    if(follow_vehicle !== null) {
+    if(follow_vehicle !== null && follow_vehicle !== wvar.query) {
         hash += "&f=" + follow_vehicle;
     }
 
@@ -233,7 +233,7 @@ function load_hash(no_refresh) {
                     map.panTo(latlng);
                 }
                 break;
-            // Follow (Balloon that's open in the sidebar)
+            // Focus (Balloon that's currently focused on the map and in the sidebar)
             case "f":
                 if (isProfessional()) {
                     v = v.toUpperCase();
@@ -250,6 +250,8 @@ function load_hash(no_refresh) {
                 if (isProfessional()) {
                     v = v.toUpperCase();
                 }
+                refocus = (follow_vehicle != v);
+                follow_vehicle = v;
                 def.query = v;
                 searchbox.value = v;
                 break;
