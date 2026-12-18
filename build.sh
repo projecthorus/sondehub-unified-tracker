@@ -49,8 +49,4 @@ echo -n "Generating sondehubType.js... "
 sed -e "s/{TYPE}/$TYPE/" -e "s/{TYPE_NAME}/$TYPE_NAME/" sondehubType.template.js > js/sondehubType.js
 echo "Done!"
 
-echo -n "Generating service-worker.js... "
-sed -e "s/{VER}/$VERSION/" service-worker.template.js > service-worker.js
-echo "Done!"
-
 echo "Build version: $VERSION Build date: $BUILD_DATE"

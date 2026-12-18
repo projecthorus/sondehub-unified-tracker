@@ -2,7 +2,6 @@
 *.pyc
 *.log
 /index.html
-/service-worker.js
 /js/version.json
 tiles/
 .DS_Store
