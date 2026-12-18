@@ -1784,7 +1784,10 @@ function followVehicle(vcallsign, noPan, force) {
          .forEach((row) => {
             row.classList.remove("follow");
         });
-        document.querySelector("#main .vehicle"+vehicles[vcallsign].uuid).classList.add("follow");
+        document.querySelectorAll("#main .vehicle"+vehicles[vcallsign].uuid)
+         .forEach((row) => {
+            row.classList.add("follow");
+        });
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
