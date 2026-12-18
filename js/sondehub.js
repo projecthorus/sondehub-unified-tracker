@@ -2249,7 +2249,8 @@ function updateVehicleInfo(vcallsign, newPosition) {
             '';
 
     // update html
-    $('#main .vehicle-list .vehicle'+vehicle.uuid).html(a + p + b);
+    var row = document.querySelector('#main .vehicle-list .row.vehicle'+vehicle.uuid);
+    row.innerHTML = a + p + b;
 
     // redraw canvas
     if (vehicle.graph_data.length) {
@@ -2257,7 +2258,6 @@ function updateVehicleInfo(vcallsign, newPosition) {
         drawAltitudeProfile(can.get(0), vehicle.graph_data[0], vehicle.max_alt, true);
     }
 
-    var row = document.querySelector('#main .vehicle-list .row.vehicle'+vehicle.uuid);
     var callsign = row.getAttribute('data-vcallsign');
     var data = row.querySelector('.data');
     var header = row.querySelector('.header');
