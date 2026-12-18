@@ -1,16 +1,18 @@
 #!/bin/bash
 
 set -e
+TYPE=`echo "$1" | tr '[:lower:]' '[:upper:]'` 
+
 TYPE_NAME=""
 
-if [[ -z $1 ]];
+if [[ -z $TYPE ]];
 then 
     echo "No parameter passed. AMATEUR or PROFESSIONAL?"
     exit 0
-elif [[ $1 == AMATEUR ]]
+elif [[ $TYPE == AMATEUR ]]
 then 
     TYPE_NAME="SondeHub Amateur"
-elif [[ $1 == PROFESSIONAL ]] 
+elif [[ $TYPE == PROFESSIONAL ]] 
 then
     TYPE_NAME="SondeHub Tracker"
 else 
@@ -18,12 +20,11 @@ else
     exit 0
 fi
 
-echo Building $1
+echo Building $TYPE
 
 VERSION="`git rev-parse --short HEAD`"
 BUILD_DATE="`date -u +%Y-%m-%dT%H:%M:%SZ`"
 # AMATEUR or PROFESSIONAL
-TYPE=$1
 
 # Amateur didn't have the creeate versioning previously
 # create version check file
