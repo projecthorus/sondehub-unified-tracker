@@ -1729,9 +1729,15 @@ function stopFollow(no_data_reset) {
             focusVehicle(null);
 
             // remove target mark
-            $("#main .row.follow").removeClass("follow");
+            var rows = document.querySelectorAll("#main .row.follow");
+            rows.forEach((row) => {
+                row.classList.remove("follow");
+            });
 
-            if(follow_vehicle in vehicles) vehicles[follow_vehicle].follow = false;
+            if(follow_vehicle in vehicles) {
+                vehicles[follow_vehicle].follow = false;
+            }
+
             follow_vehicle = null;
             graph_vehicle = null;
             wvar.focus = "";
@@ -1761,10 +1767,9 @@ function followVehicle(vcallsign, noPan, force) {
     var should_pan = !noPan;
     force = !!force;
 
-    if(vcallsign === null) { stopFollow(); return; }
-
-	if(vehicles.hasOwnProperty(follow_vehicle)) {
-        vehicles[follow_vehicle].follow = false;
+    if(vcallsign === null) {
+        stopFollow();
+        return;
     }
 
 	if(!vehicles.hasOwnProperty(vcallsign)) {
@@ -1772,6 +1777,9 @@ function followVehicle(vcallsign, noPan, force) {
     }
 
     if(follow_vehicle != vcallsign || force) {
+        if(vehicles.hasOwnProperty(follow_vehicle)) {
+            vehicles[follow_vehicle].follow = false;
+        }
         clearTimeout(periodical_focus_new);
         refreshSingleNew(vcallsign);
         focusVehicle(vcallsign);
@@ -2267,7 +2275,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
             }
         } else {
             // auto scroll when expanding an item
-            if(window.innerWidth <= 480) {
+            if (window.innerWidth <= 480) {
                 var eName = "#main .vehicle-list " + " ." + row.className.match(/vehicle\d+/)[0];
                 document.querySelector(eName).scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
             }
