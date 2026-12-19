@@ -22,7 +22,7 @@
 ================================================== */
 
 /* Header */
-header{
+header {
     width: 100%;
     min-height: 75px;
 
@@ -37,13 +37,13 @@ header{
 
 }
 
-header h1{
+header h1 {
     height: 75px;
     float: left;
 }
 
 /* Grey Area */
-#grey-section{
+#grey-section {
     width: 100%;
     margin-bottom: 50px;
     padding: 15px 0 15px 0;
@@ -55,11 +55,11 @@ header h1{
     border-bottom: 1px solid #eeeeee;
 }
 
-#grey-section h3{
+#grey-section h3 {
     color: #00a3d3;
 }
 
-#grey-section .badge{
+#grey-section .badge {
     margin-top: -30px;
     margin-bottom: -100%;
     float: right;
@@ -67,56 +67,58 @@ header h1{
 }
 
 /* Forms */
-.form.row label{
+.form.row label {
     padding-top: 3px;
     font-weight: normal;
 }
 
-.form.row{
+.form.row {
     margin-bottom: 44px;
 }
 
-.form.row input, .form.row select {
+.form.row input,
+.form.row select {
     margin-bottom: 0 !important;
 }
 
-.validated input{
+.validated input {
     float: left;
 }
 
-.validated img{
+.validated img {
     padding: 3px 0 0 10px;
     float: left;
 }
 
-.form.row .input_extra{
+.form.row .input_extra {
     background: #f8f8f8;
     color: #999999;
     padding: 5px;
     -moz-border-radius: 4px;
-	-webkit-border-radius: 4px;
-	border-radius: 4px;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
     position: relative;
     min-height: 22px;
     width: auto;
 }
 
-@media only screen and (min-width: 768px){
-.input_extra:before {
-    content: "\0020";
-    width: 0;
-    height: 0;
-    border-top: 15px solid transparent;
-    border-bottom: 15px solid transparent;
-    border-right: 15px solid #f8f8f8;
-    position: absolute;
-    left: -14px;
-    top: 1px;
-    display: inline;
-}
-.form.row input.long {
-    width: 380px;
-}
+@media only screen and (min-width: 768px) {
+    .input_extra:before {
+        content: "\0020";
+        width: 0;
+        height: 0;
+        border-top: 15px solid transparent;
+        border-bottom: 15px solid transparent;
+        border-right: 15px solid #f8f8f8;
+        position: absolute;
+        left: -14px;
+        top: 1px;
+        display: inline;
+    }
+
+    .form.row input.long {
+        width: 380px;
+    }
 }
 
 .long_protection {
@@ -131,20 +133,20 @@ header h1{
 /* #Media Queries
 ================================================== */
 
-	/* Smaller than standard 960 (devices and browsers) */
-	@media only screen and (max-width: 959px) {}
+/* Smaller than standard 960 (devices and browsers) */
+@media only screen and (max-width: 959px) {}
 
-	/* Tablet Portrait size to standard 960 (devices and browsers) */
-	@media only screen and (min-width: 768px) and (max-width: 959px) {}
+/* Tablet Portrait size to standard 960 (devices and browsers) */
+@media only screen and (min-width: 768px) and (max-width: 959px) {}
 
-	/* All Mobile Sizes (devices and browser) */
-	@media only screen and (max-width: 767px) {}
+/* All Mobile Sizes (devices and browser) */
+@media only screen and (max-width: 767px) {}
 
-	/* Mobile Landscape Size to Tablet Portrait (devices and browsers) */
-	@media only screen and (min-width: 480px) and (max-width: 767px) {}
+/* Mobile Landscape Size to Tablet Portrait (devices and browsers) */
+@media only screen and (min-width: 480px) and (max-width: 767px) {}
 
-	/* Mobile Portrait Size to Mobile Landscape Size (devices and browsers) */
-	@media only screen and (max-width: 479px) {}
+/* Mobile Portrait Size to Mobile Landscape Size (devices and browsers) */
+@media only screen and (max-width: 479px) {}
 
 
 /* #Font-Face
@@ -185,7 +187,8 @@ header h1{
 #banner {
     display: none
 }
-@media only screen and (min-width: 768px){
+
+@media only screen and (min-width: 768px) {
     #banner {
         line-height: 1.1;
         font-size: small;

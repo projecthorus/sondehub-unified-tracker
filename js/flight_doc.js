@@ -1,9 +1,9 @@
 
 // populate login url
-document.getElementById("login_url").href= "https://auth.v2.sondehub.org/oauth2/authorize?client_id=21dpr4kth8lonk2rq803loh5oa&response_type=token&scope=email+openid+phone&redirect_uri=" + window.location.protocol + "//" + window.location.host
+document.getElementById("login_url").href = "https://auth.v2.sondehub.org/oauth2/authorize?client_id=21dpr4kth8lonk2rq803loh5oa&response_type=token&scope=email+openid+phone&redirect_uri=" + window.location.protocol + "//" + window.location.host
 
 // manage AWS cognito auth
-if (window.location.hash.indexOf("id_token") != -1){
+if (window.location.hash.indexOf("id_token") != -1) {
     console.log("Detected login")
     var args = window.location.hash.slice(1)
     var parms = new URLSearchParams(args)
@@ -22,22 +22,22 @@ AWS.config.credentials = new AWS.CognitoIdentityCredentials({
 });
 
 if (isAmateur()) {
-    AWS.config.credentials.get(function(){
+    AWS.config.credentials.get(function () {
         // if this passes we update the login page to say logged in
-        if (AWS.config.credentials.accessKeyId != undefined){
+        if (AWS.config.credentials.accessKeyId != undefined) {
             document.getElementById("login_url").innerText = "Logout"
-            document.getElementById("login_url").href="javascript:logout()"
+            document.getElementById("login_url").href = "javascript:logout()"
             document.getElementById("update-flightdocs").style.display = "block"
             document.getElementById("prediction_settings_message").innerText = "Use this form to configure predictions for your launch. Please only use this for your own launches. Callsigns must match your payload callsigns exactly (case sensitive)."
         }
     });
 }
-function query_flight_doc(){
+function query_flight_doc() {
     var payload_callsign = document.getElementById("flight_doc_payload_callsign").value
-    fetch("https://api.v2.sondehub.org/amateur/flightdoc/"+payload_callsign).then(
-        function(response){
+    fetch("https://api.v2.sondehub.org/amateur/flightdoc/" + payload_callsign).then(
+        function (response) {
             if (response.ok) {
-                response.text().then(function(x) {
+                response.text().then(function (x) {
                     var data = JSON.parse(x)
                     if (data.float_expected) {
                         document.getElementById("flight_doc_float_expected").checked = true
@@ -54,13 +54,13 @@ function query_flight_doc(){
         }
     )
 }
-function logout(){
+function logout() {
     logout_url = "https://auth.v2.sondehub.org/logout?client_id=21dpr4kth8lonk2rq803loh5oa&response_type=token&logout_uri=" + window.location.protocol + "//" + window.location.host
     sessionStorage.removeItem("id_token")
     window.location = logout_url
 }
 
-function update_flight_doc(){
+function update_flight_doc() {
 
     var body = JSON.stringify(
         {
@@ -72,8 +72,8 @@ function update_flight_doc(){
         }
     )
 
-    
-    var httpRequest = new AWS.HttpRequest("https://api-raw.v2.sondehub.org/amateur/flightdoc" , "us-east-1");
+
+    var httpRequest = new AWS.HttpRequest("https://api-raw.v2.sondehub.org/amateur/flightdoc", "us-east-1");
     var v4signer = new AWS.Signers.V4(httpRequest, "execute-api", true);
     httpRequest.method = "PUT";
     httpRequest.headers['Host'] = 'api-raw.v2.sondehub.org';
@@ -83,19 +83,19 @@ function update_flight_doc(){
     httpRequest.body = body
 
 
-    
+
     v4signer.addAuthorization(AWS.config.credentials, AWS.util.date.getDate());
     document.getElementById("payload-update-results").textContent = "Updating..."
-    fetch(httpRequest.endpoint.href , {
+    fetch(httpRequest.endpoint.href, {
         method: httpRequest.method,
         headers: httpRequest.headers,
         body: httpRequest.body,
     }).then(function (response) {
         if (!response.ok) {
-            response.text().then(function(x) {document.getElementById("payload-update-results").textContent =x })
+            response.text().then(function (x) { document.getElementById("payload-update-results").textContent = x })
             return;
         }
-        response.text().then(function(x) {document.getElementById("payload-update-results").textContent =x })
+        response.text().then(function (x) { document.getElementById("payload-update-results").textContent = x })
     });
 
 }
