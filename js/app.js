@@ -613,15 +613,15 @@ window.onload = function() {
         var mapE = document.getElementById("map");
         var h = mapE.offsetHeight;
 
-        var e = document.getElementById('telemetry_graph');
-        if (e.classList.contains("active")) {
-            removeActiveElement(e);
+        var graphLabel = document.querySelector('#telemetry_graph .graph_label');
+        if (graphLabel.classList.contains("active")) {
+            removeActiveElement(graphLabel);
             h += telemetry_graph.offsetHeight;
 
             plot_open = false;
         }
         else {
-            addActiveElement(e);
+            addActiveElement(graphLabel);
             h -= telemetry_graph.offsetHeight;
 
             plot_open = true;
