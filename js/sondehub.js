@@ -1797,10 +1797,7 @@ function followVehicle(vcallsign, noPan, force) {
         // Setting the vehicle as active (open), followed (crosshairs), and scrolling to the vehicle in the list
         var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
         if (row) {
-            // I feel like if pan is disabled, we shouldn't scroll to that balloon in the vehicle list.
-            if(should_pan) {
-                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-            }
+            row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
             row.classList.add("follow");
             addActiveElement(row);
         }
