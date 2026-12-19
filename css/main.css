@@ -796,6 +796,25 @@ header .search form input[type='submit'] {
     clear: both;
 }
 
+#main .data dl > dt {
+    color: #000;
+    line-height: 11px;
+    margin-top: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+#main .data dl > dd, 
+#main .data dl > dd .tooltiptext {
+    padding: 0;
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 11px;
+    font-size: 11px;
+}
+#main .data dl > dd .tooltip {
+    text-transform: lowercase;
+}
+
 @media only screen and (min-width: 901px) {
     .flatpage {
         float: right;
@@ -928,20 +947,6 @@ header .search form input[type='submit'] {
         width: calc(80% - 2px);
         margin-left: 2px;
     }
-    #main .data dl > dt {
-        color: #000;
-        line-height: 11px;
-        margin-top: 5px;
-        font-weight: bold;
-        font-size: 14px;
-    }
-    #main .data dl > dd {
-        padding: 0;
-        margin: 0;
-        text-transform:uppercase;
-        line-height: 11px;
-        font-size: 11px;
-    }
     #main .row .data img {
         float: right;
     }
@@ -979,20 +984,6 @@ header .search form input[type='submit'] {
     }
     #main .data .buttons {
         width: 10%;
-    }
-    #main .data dl > dt {
-        color: #000;
-        line-height: 11px;
-        margin-top: 7px;
-        font-weight: bold;
-        font-size: 14px;
-    }
-    #main .data dl > dd {
-        padding: 0;
-        margin: 0;
-        text-transform:uppercase;
-        line-height: 11px;
-        font-size: 11px;
     }
     #main .row .header .graph {
         width: 180px;
