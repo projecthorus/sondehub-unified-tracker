@@ -1543,7 +1543,7 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
             }
             // Round frequency data
             if (k === "frequency") {
-                v = v.toFixed(3);
+                v = parseFloat(v).toFixed(3);
             }
 
             // Check if data is considered to be 'old'
@@ -1569,9 +1569,7 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
         return output;
     }
     catch (error) {
-        //if (jsondata && jsondata != '')
-        // return "<b>Data:</b> " + jsondata + "<br /> ";
-        //else
+        console.error(error)
         return "";
     }
 }
