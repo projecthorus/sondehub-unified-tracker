@@ -2114,7 +2114,7 @@ function updateVehicleInfo(vcallsign, newPosition) {
         vehicle.receiver_info[callsign] = temp_receiver;
     }
 
-    if (!Array.isArray(newPosition.callsign)){
+    if (typeof newPosition.callsign !== 'object'){
         // Single callsign entry, as a string (chase cars)
         callsign_list = newPosition.callsign;
         num_callsigns = 1;
