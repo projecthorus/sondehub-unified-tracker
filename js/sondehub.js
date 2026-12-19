@@ -1774,26 +1774,36 @@ function followVehicle(vcallsign, noPan, force) {
     }
 
     if(follow_vehicle != vcallsign || force) {
+        // removing followed flag on the currently followed vehicle
         if(vehicles.hasOwnProperty(follow_vehicle)) {
             vehicles[follow_vehicle].follow = false;
         }
-        clearTimeout(periodical_focus_new);
-        refreshSingleNew(vcallsign);
-        focusVehicle(vcallsign);
 
-		follow_vehicle = vcallsign;
-		vehicles[follow_vehicle].follow = true;
-
-        // add target mark
+        // removing the followed class from all vehicles in the vehicle list
         var otherRows = document.querySelectorAll("#main .row.follow")
         otherRows.forEach((row) => {
             row.classList.remove("follow");
         });
+
+        clearTimeout(periodical_focus_new);
+        refreshSingleNew(vcallsign);
+
+        focusVehicle(vcallsign);
+
+        // mark the vehicle as followed
+		follow_vehicle = vcallsign;
+		vehicles[follow_vehicle].follow = true;
+
+        // Setting the vehicle as active (open), followed (crosshairs), and scrolling to the vehicle in the list
         var row = document.querySelector("#main .vehicle-list .vehicle"+vehicles[vcallsign].uuid);
-        row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
-        row.classList.add("follow");
-        
-        addActiveElement(row);
+        if (row) {
+            // I feel like if pan is disabled, we shouldn't scroll to that balloon in the vehicle list.
+            if(should_pan) {
+                row.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+            }
+            row.classList.add("follow");
+            addActiveElement(row);
+        }
 
         updateGraph(vcallsign, true);
         drawLOSPaths(vcallsign);
