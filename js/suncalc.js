@@ -2,14 +2,14 @@
 
 // shortcuts for easier to read formulas
 
-var PI   = Math.PI,
-    sin  = Math.sin,
-    cos  = Math.cos,
-    tan  = Math.tan,
+var PI = Math.PI,
+    sin = Math.sin,
+    cos = Math.cos,
+    tan = Math.tan,
     asin = Math.asin,
     atan = Math.atan2,
     acos = Math.acos,
-    rad  = PI / 180;
+    rad = PI / 180;
 // date/time constants and conversions
 
 var dayMs = 1000 * 60 * 60 * 24,
@@ -19,8 +19,8 @@ var dayMs = 1000 * 60 * 60 * 24,
 var earthradm = 6371008.8;  // earth mean radius in meters
 
 function suncalc_toJulian(date) { return date.valueOf() / dayMs - 0.5 + J1970; }
-function suncalc_fromJulian(j)  { return new Date((j + 0.5 - J1970) * dayMs); }
-function suncalc_toDays(date)   { return suncalc_toJulian(date) - J2000; }
+function suncalc_fromJulian(j) { return new Date((j + 0.5 - J1970) * dayMs); }
+function suncalc_toDays(date) { return suncalc_toJulian(date) - J2000; }
 
 
 // general calculations for position
@@ -28,9 +28,9 @@ function suncalc_toDays(date)   { return suncalc_toJulian(date) - J2000; }
 var suncalc_e = rad * 23.4397; // obliquity of the Earth
 
 function rightAscension(l, b) { return atan(sin(l) * cos(suncalc_e) - tan(b) * sin(suncalc_e), cos(l)); }
-function declination(l, b)    { return asin(sin(b) * cos(suncalc_e) + cos(b) * sin(suncalc_e) * sin(l)); }
+function declination(l, b) { return asin(sin(b) * cos(suncalc_e) + cos(b) * sin(suncalc_e) * sin(l)); }
 
-function suncalc_azimuth(H, phi, dec)  { return atan(sin(H), cos(H) * sin(phi) - tan(dec) * cos(phi)); }
+function suncalc_azimuth(H, phi, dec) { return atan(sin(H), cos(H) * sin(phi) - tan(dec) * cos(phi)); }
 function suncalc_altitude(H, phi, dec) { return asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H)); }
 
 function siderealTime(d, lw) { return rad * (280.16 + 360.9856235 * d) - lw; }
@@ -65,12 +65,12 @@ var SunCalc = {};
 
 SunCalc.getPosition = function (date, lat, lng, ht) {
 
-    var lw  = rad * -lng,
+    var lw = rad * -lng,
         phi = rad * lat,
-        d   = suncalc_toDays(date),
+        d = suncalc_toDays(date),
 
-        c  = sunCoords(d),
-        H  = siderealTime(d, lw) - c.ra;
+        c = sunCoords(d),
+        H = siderealTime(d, lw) - c.ra;
 
     return {
         azimuth: suncalc_azimuth(H, phi, c.dec),

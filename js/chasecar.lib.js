@@ -19,8 +19,8 @@ if (isAmateur()) {
 // Refer PUT listeners API here: https://generator.swagger.io/?url=https://raw.githubusercontent.com/projecthorus/sondehub-infra/main/swagger.yaml
 // @callsign string
 // @position object (geolocation position object)
-ChaseCar.updatePosition = function(callsign, position) {
-    if(!position || !position.coords) return;
+ChaseCar.updatePosition = function (callsign, position) {
+    if (!position || !position.coords) return;
 
     // Set altitude to zero if not provided.
     _position_alt = ((!!position.coords.altitude) ? position.coords.altitude : 0);
@@ -37,10 +37,10 @@ ChaseCar.updatePosition = function(callsign, position) {
 
     // push the doc to sondehub
     $.ajax({
-            type: "PUT",
-            url: ChaseCar.db_uri,
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            data: JSON.stringify(_doc),
+        type: "PUT",
+        url: ChaseCar.db_uri,
+        contentType: "application/json; charset=utf-8",
+        dataType: "json",
+        data: JSON.stringify(_doc),
     });
 };

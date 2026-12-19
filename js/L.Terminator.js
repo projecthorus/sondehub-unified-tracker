@@ -1,8 +1,9 @@
 (function (global, factory) {
 	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('leaflet')) :
-	typeof define === 'function' && define.amd ? define(['leaflet'], factory) :
-	(global.L = global.L || {}, global.L.terminator = factory(global.L));
-}(this, (function (L) { 'use strict';
+		typeof define === 'function' && define.amd ? define(['leaflet'], factory) :
+			(global.L = global.L || {}, global.L.terminator = factory(global.L));
+}(this, (function (L) {
+	'use strict';
 
 	L = L && L.hasOwnProperty('default') ? L['default'] : L;
 
@@ -65,7 +66,7 @@
 			// distance from Sun in AU
 			var R = 1.00014 - 0.01671 * Math.cos(g * this._D2R) -
 				0.0014 * Math.cos(2 * g * this._D2R);
-			return {lambda: lambda, R: R};
+			return { lambda: lambda, R: R };
 		},
 
 		_eclipticObliquity: function (julianDay) {
@@ -96,7 +97,7 @@
 			var raQuadrant = Math.floor(alpha / 90) * 90;
 			alpha = alpha + (lQuadrant - raQuadrant);
 
-			return {alpha: alpha, delta: delta};
+			return { alpha: alpha, delta: delta };
 		},
 
 		_hourAngle: function (lng, sunPos, gst) {

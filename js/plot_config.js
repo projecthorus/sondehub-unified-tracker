@@ -6,14 +6,14 @@ var plot_hidden_series = {};
 
 // short name, unit and decimal places shown in the graph legend for each field
 var legend_formats = {
-    'altitude':                   {name: 'Alt',  unit: 'm',   decimals: 0},
-    'pred.alt':                   {name: 'Pred', unit: 'm',   decimals: 0},
-    'batt':                       {name: 'Batt', unit: 'V',   decimals: 2},
-    'humidity':                   {name: 'RH',   unit: '%',   decimals: 1},
-    'pressure':                   {name: 'Pres', unit: 'hPa', decimals: 1},
-    'sats':                       {name: 'Sats', unit: '',    decimals: 0},
-    'temperature_external':       {name: 'Temp', unit: '°C',  decimals: 1},
-    'oif411_O3_partial_pressure': {name: 'O3',   unit: 'mPa', decimals: 2},
+    'altitude': { name: 'Alt', unit: 'm', decimals: 0 },
+    'pred.alt': { name: 'Pred', unit: 'm', decimals: 0 },
+    'batt': { name: 'Batt', unit: 'V', decimals: 2 },
+    'humidity': { name: 'RH', unit: '%', decimals: 1 },
+    'pressure': { name: 'Pres', unit: 'hPa', decimals: 1 },
+    'sats': { name: 'Sats', unit: '', decimals: 0 },
+    'temperature_external': { name: 'Temp', unit: '°C', decimals: 1 },
+    'oif411_O3_partial_pressure': { name: 'O3', unit: 'mPa', decimals: 2 },
 };
 
 // builds the legend strip above the graph, one entry per series, showing the latest values
@@ -26,10 +26,10 @@ function drawLegend() {
 
     for (i = 0; i < dataset.length; ++i) {
         series = dataset[i];
-        format = legend_formats[series.key] || {name: series.key};
+        format = legend_formats[series.key] || { name: series.key };
 
         legend.append('<span class="series' + (plot_hidden_series[series.key] ? ' off' : '') + '" data-key="' + series.key + '" title="Click to hide/show">' +
-                      '<i style="background:' + series.color + '"></i>' + format.name + ' <b></b> <small></small></span>');
+            '<i style="background:' + series.color + '"></i>' + format.name + ' <b></b> <small></small></span>');
 
         // latest value, at the time of the last altitude data point
         for (j = series.data.length - 1; j >= 0; j--) {
@@ -41,8 +41,8 @@ function drawLegend() {
 
 // sets the value of a legend entry
 function setLegendValue(i, key, value) {
-    var format = legend_formats[key] || {unit: '', decimals: 2};
-    var text = (value === null) ? "-" : Number(value).toLocaleString("us", {minimumFractionDigits: format.decimals, maximumFractionDigits: format.decimals});
+    var format = legend_formats[key] || { unit: '', decimals: 2 };
+    var text = (value === null) ? "-" : Number(value).toLocaleString("us", { minimumFractionDigits: format.decimals, maximumFractionDigits: format.decimals });
 
     var entry = $("#telemetry_graph .graph_legend .series").eq(i);
     entry.toggleClass('empty', value === null);
@@ -56,7 +56,7 @@ function updateLegend(pos) {
     var outside = false;
     //var axes = plot.getAxes();
 
-    if(dataset.length === 0) return;
+    if (dataset.length === 0) return;
 
     // this loop find the value for each series
     // and updates the legend
@@ -69,11 +69,11 @@ function updateLegend(pos) {
 
         // Find the nearest points, x-wise
 
-        if(series.data.length < 2 ||
-           (i===1 && series.data[0][0] > pos.x)) {
+        if (series.data.length < 2 ||
+            (i === 1 && series.data[0][0] > pos.x)) {
             y = null;
         }
-        else if (i !== 1 && pos.x > series.data[series.data.length-1][0]) {
+        else if (i !== 1 && pos.x > series.data[series.data.length - 1][0]) {
             outside = true;
         }
         else {
@@ -83,15 +83,15 @@ function updateLegend(pos) {
                 }
             }
 
-            if(i === 0) ij = j;
-            if(i === 1) {
-                pij = (j >= series.data.length) ? j-1 : j;
+            if (i === 0) ij = j;
+            if (i === 1) {
+                pij = (j >= series.data.length) ? j - 1 : j;
             }
 
-            if(series.noInterpolate === true) { y = series.data[((j===0)?j:j-1)][1]; }
+            if (series.noInterpolate === true) { y = series.data[((j === 0) ? j : j - 1)][1]; }
             else {
-                var p1 = (j===0) ? null : series.data[j-1];
-                    p2 = series.data[j];
+                var p1 = (j === 0) ? null : series.data[j - 1];
+                p2 = series.data[j];
 
                 if (p1 === null) {
                     y = p2[1];
@@ -107,7 +107,7 @@ function updateLegend(pos) {
         setLegendValue(i, series.key, y);
     }
 
-    if(follow_vehicle !== null && vehicles[follow_vehicle].positions.length) {
+    if (follow_vehicle !== null && vehicles[follow_vehicle].positions.length) {
         // adjust index for null data points
         var null_count = 0;
 
@@ -115,35 +115,35 @@ function updateLegend(pos) {
             map.addLayer(polyMarker);
         }
 
-        if(outside && pij !== undefined) {
-            if(!polyMarker) {
-                try {polyMarker = new L.Marker(vehicles[follow_vehicle].prediction_polyline[0].getLatLngs()[pij]).addTo(map);} catch (e) {};
-                try {polyMarker = new L.Marker(vehicles[follow_vehicle].prediction_polyline[1].getLatLngs()[pij]).addTo(map);} catch (e) {}; // Amateur Only. It's in a try catch block, so I'm less concerned this will break stuff
+        if (outside && pij !== undefined) {
+            if (!polyMarker) {
+                try { polyMarker = new L.Marker(vehicles[follow_vehicle].prediction_polyline[0].getLatLngs()[pij]).addTo(map); } catch (e) { };
+                try { polyMarker = new L.Marker(vehicles[follow_vehicle].prediction_polyline[1].getLatLngs()[pij]).addTo(map); } catch (e) { }; // Amateur Only. It's in a try catch block, so I'm less concerned this will break stuff
             } else {
-                try {polyMarker.setLatLng(vehicles[follow_vehicle].prediction_polyline[0].getLatLngs()[pij]);} catch (e) {};
-                try {polyMarker.setLatLng(vehicles[follow_vehicle].prediction_polyline[1].getLatLngs()[pij]);} catch (e) {}; // Amateur Only. It's in a try catch block, so I'm less concerned this will break stuff
+                try { polyMarker.setLatLng(vehicles[follow_vehicle].prediction_polyline[0].getLatLngs()[pij]); } catch (e) { };
+                try { polyMarker.setLatLng(vehicles[follow_vehicle].prediction_polyline[1].getLatLngs()[pij]); } catch (e) { }; // Amateur Only. It's in a try catch block, so I'm less concerned this will break stuff
             }
-            
+
         }
         else {
             var data_ref = vehicles[follow_vehicle].graph_data[0];
 
-            if(ij > data_ref.data.length / 2) {
-                for(i = data_ref.data.length - 1; i > ij; i--) null_count += (data_ref.data[i][1] === null) ? 1 : 0;
+            if (ij > data_ref.data.length / 2) {
+                for (i = data_ref.data.length - 1; i > ij; i--) null_count += (data_ref.data[i][1] === null) ? 1 : 0;
                 null_count = data_ref.nulls - null_count * 2;
             } else {
-                for(i = 0; i < ij; i++) null_count += (data_ref.data[i][1] === null) ? 1 : 0;
+                for (i = 0; i < ij; i++) null_count += (data_ref.data[i][1] === null) ? 1 : 0;
                 null_count *= 2;
             }
 
             // update position
-            ij -= null_count + ((null_count===0||null_count===data_ref.nulls) ? 0 : 1);
-            if(ij < 0) ij = 0;
+            ij -= null_count + ((null_count === 0 || null_count === data_ref.nulls) ? 0 : 1);
+            if (ij < 0) ij = 0;
 
-            if(!polyMarker) {
-                try {polyMarker = new L.Marker(vehicles[follow_vehicle].positions[ij]).addTo(map);} catch (e) {};
+            if (!polyMarker) {
+                try { polyMarker = new L.Marker(vehicles[follow_vehicle].positions[ij]).addTo(map); } catch (e) { };
             } else {
-                try {polyMarker.setLatLng(vehicles[follow_vehicle].positions[ij]);} catch (e) {};
+                try { polyMarker.setLatLng(vehicles[follow_vehicle].positions[ij]); } catch (e) { };
             }
         }
 
@@ -156,22 +156,22 @@ function updateLegend(pos) {
 
 var plot_crosshair_locked = false;
 
-$(plot_holder).bind("click",  function (event) {
-    if(plot_crosshair_locked) {
+$(plot_holder).bind("click", function (event) {
+    if (plot_crosshair_locked) {
         plot_crosshair_locked = false;
-    } else if(event.ctrlKey) {
+    } else if (event.ctrlKey) {
         plot_crosshair_locked = true;
     }
 });
 // update legend values on mouse hover
-$(plot_holder).bind("plothover",  function (event, pos, item) {
-    if(plot_crosshair_locked) return;
+$(plot_holder).bind("plothover", function (event, pos, item) {
+    if (plot_crosshair_locked) return;
 
     if (!updateLegendTimeout) {
         plot.lockCrosshair();
         plot.setCrosshair(pos);
         updateLegend(pos);
-        updateLegendTimeout = setTimeout(function() { updateLegendTimeout = null; }, 40);
+        updateLegendTimeout = setTimeout(function () { updateLegendTimeout = null; }, 40);
     }
 });
 
@@ -185,15 +185,15 @@ $("#telemetry_graph").on("click", ".graph_legend .series", function () {
 
 // double click on the plot clears selection
 $(plot_holder).bind("dblclick", function () {
-    if(!follow_vehicle) return;
+    if (!follow_vehicle) return;
 
-    if(plot_options.xaxis) {
-        if(plot_options.xaxis.superzoom == 2) {
+    if (plot_options.xaxis) {
+        if (plot_options.xaxis.superzoom == 2) {
             delete plot_options.xaxis;
         }
         else {
-            if(plot_options.xaxis.superzoom == 1) {
-               if(!confirm("You are about to zoom out to the entire graph. It may hang your browser. Do you wish to continue?")) return;
+            if (plot_options.xaxis.superzoom == 1) {
+                if (!confirm("You are about to zoom out to the entire graph. It may hang your browser. Do you wish to continue?")) return;
             }
             plot_options.xaxis = {};
         }
@@ -204,9 +204,9 @@ $(plot_holder).bind("dblclick", function () {
 
 // limit range after selection
 $(plot_holder).bind("plotselected", function (event, ranges) {
-    if(typeof ranges.xaxis == 'undefined') return;
+    if (typeof ranges.xaxis == 'undefined') return;
 
-    if(plot_options.xaxis && plot_options.xaxis.superzoom) plot_options.xaxis.superzoom = 2;
+    if (plot_options.xaxis && plot_options.xaxis.superzoom) plot_options.xaxis.superzoom = 2;
 
     $.extend(true, plot_options, {
         xaxis: {

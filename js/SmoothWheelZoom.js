@@ -32,7 +32,7 @@ L.Map.mergeOptions({
 
     // @option smoothWheelZoom: number = 1
     // setting zoom speed
-    smoothSensitivity:1
+    smoothSensitivity: 1
 
 });
 
@@ -131,4 +131,4 @@ L.Map.SmoothWheelZoom = L.Handler.extend({
 
 });
 
-L.Map.addInitHook('addHandler', 'smoothWheelZoom', L.Map.SmoothWheelZoom );
+L.Map.addInitHook('addHandler', 'smoothWheelZoom', L.Map.SmoothWheelZoom);

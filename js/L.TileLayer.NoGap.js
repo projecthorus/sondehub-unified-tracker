@@ -12,20 +12,20 @@ L.TileLayer.mergeOptions({
 });
 
 L.TileLayer.include({
-	_onUpdateLevel: function(z, zoom) {
+	_onUpdateLevel: function (z, zoom) {
 		if (this.options.dumpToCanvas) {
 			this._levels[z].canvas.style.zIndex =
 				this.options.maxZoom - Math.abs(zoom - z);
 		}
 	},
 
-	_onRemoveLevel: function(z) {
+	_onRemoveLevel: function (z) {
 		if (this.options.dumpToCanvas) {
 			L.DomUtil.remove(this._levels[z].canvas);
 		}
 	},
 
-	_onCreateLevel: function(level) {
+	_onCreateLevel: function (level) {
 		if (this.options.dumpToCanvas) {
 			level.canvas = L.DomUtil.create(
 				"canvas",
@@ -37,7 +37,7 @@ L.TileLayer.include({
 		}
 	},
 
-	_removeTile: function(key) {
+	_removeTile: function (key) {
 		if (this.options.dumpToCanvas) {
 			var tile = this._tiles[key];
 			var level = this._levels[tile.coords.z];
@@ -56,7 +56,7 @@ L.TileLayer.include({
 		L.GridLayer.prototype._removeTile.call(this, key);
 	},
 
-	_resetCanvasSize: function(level) {
+	_resetCanvasSize: function (level) {
 		var buff = this.options.keepBuffer,
 			pixelBounds = this._getTiledPixelBounds(this._map.getCenter()),
 			tileRange = this._pxBoundsToTileRange(pixelBounds),
@@ -66,9 +66,9 @@ L.TileLayer.include({
 		tileRange.max = tileRange.max.add([buff + 1, buff + 1]);
 
 		var pixelRange = L.bounds(
-				tileRange.min.scaleBy(tileSize),
-				tileRange.max.add([1, 1]).scaleBy(tileSize) // This prevents an off-by-one when checking if tiles are inside
-			),
+			tileRange.min.scaleBy(tileSize),
+			tileRange.max.add([1, 1]).scaleBy(tileSize) // This prevents an off-by-one when checking if tiles are inside
+		),
 			mustRepositionCanvas = false,
 			neededSize = pixelRange.max.subtract(pixelRange.min);
 
@@ -152,7 +152,7 @@ L.TileLayer.include({
 	},
 
 	/// set transform/position of canvas, in addition to the transform/position of the individual tile container
-	_setZoomTransform: function(level, center, zoom) {
+	_setZoomTransform: function (level, center, zoom) {
 		L.GridLayer.prototype._setZoomTransform.call(this, level, center, zoom);
 		if (this.options.dumpToCanvas) {
 			this._setCanvasZoomTransform(level, center, zoom);
@@ -162,7 +162,7 @@ L.TileLayer.include({
 	// This will get called twice:
 	// * From _setZoomTransform
 	// * When the canvas has shifted due to a new tile being loaded
-	_setCanvasZoomTransform: function(level, center, zoom) {
+	_setCanvasZoomTransform: function (level, center, zoom) {
 		// console.log('_setCanvasZoomTransform', level, center, zoom);
 		if (!level.canvasOrigin) {
 			return;
@@ -180,7 +180,7 @@ L.TileLayer.include({
 		}
 	},
 
-	_onOpaqueTile: function(tile) {
+	_onOpaqueTile: function (tile) {
 		if (!this.options.dumpToCanvas) {
 			return;
 		}
@@ -214,7 +214,7 @@ L.TileLayer.include({
 	// like `{x: Number, y: Number, z: Number}`; the image source must have the
 	// same size as the `tileSize` option for the layer. Has no effect if `dumpToCanvas`
 	// is `false`.
-	dumpPixels: function(coords, imageSource) {
+	dumpPixels: function (coords, imageSource) {
 		var level = this._levels[coords.z],
 			tileSize = this.getTileSize();
 
