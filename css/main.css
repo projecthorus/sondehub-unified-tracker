@@ -759,7 +759,7 @@ header .search form input[type='submit'] {
     background-color: black;
     color: #fff;
     text-align: center;
-    padding: 5px 0;
+    padding: 5px;
     border-radius: 6px;
     text-transform: none !important;
 
@@ -805,7 +805,6 @@ header .search form input[type='submit'] {
 }
 #main .data dl > dd, 
 #main .data dl > dd .tooltiptext {
-    padding: 0;
     margin: 0;
     text-transform: uppercase;
     line-height: 11px;
