@@ -40,7 +40,7 @@ var v1types = { // Professional
 }
 
 var v1manufacturers = { // Professional
-    "RS92": "Vaisala", 
+    "RS92": "Vaisala",
     "RS41": "Vaisala",
     "RS41-SG": "Vaisala",
     "RS41-SGP": "Vaisala",
@@ -63,22 +63,22 @@ var v1manufacturers = { // Professional
 }
 
 var excludedFields = [ // Amateur Only
-    "payload_callsign", 
-    "uploader_callsign", 
-    "software_version", 
-    "position", 
-    "user-agent", 
-    "uploaders", 
-    "snr", 
-    "rssi", 
-    "software_name", 
-    "alt", 
-    "lat", 
-    "lon", 
-    "heading", 
-    "datetime", 
-    "serial", 
-    "path", 
+    "payload_callsign",
+    "uploader_callsign",
+    "software_version",
+    "position",
+    "user-agent",
+    "uploaders",
+    "snr",
+    "rssi",
+    "software_name",
+    "alt",
+    "lat",
+    "lon",
+    "heading",
+    "datetime",
+    "serial",
+    "path",
     "time_received",
     "frame",
     "uploader_alt",
@@ -94,12 +94,12 @@ var excludedFields = [ // Amateur Only
 ];
 
 var uniqueKeys = { // Amateur
-    "batt": {"precision": 2},
-    "frequency": {"precision": 4},
-    "tx_frequency": {"precision": 4}
+    "batt": { "precision": 2 },
+    "frequency": { "precision": 4 },
+    "tx_frequency": { "precision": 4 }
 }
 
-function professionalFrame(frame){
+function professionalFrame(frame) {
     frame.serial = encodeURIComponent(frame.serial); // hack for xss prevention
 
     var dataTempEntry = {};
@@ -155,9 +155,9 @@ function professionalFrame(frame){
     }
     if (frame.sats) {
         dataTempEntry.data.sats = frame.sats;
-        
+
         // Drop frames where sats = 0! We do not want to be handling invalid positions.
-        if (dataTempEntry.data.sats == 0){
+        if (dataTempEntry.data.sats == 0) {
             return;
         }
     }
@@ -228,13 +228,13 @@ function formatData(data, live) { // Amateur didn't have live
     if (isProfessional()) {
         if (live) { // Websockets
             if (!data.length) { // handle single sonde
-                data = {"entry": data};
+                data = { "entry": data };
             }
             for (let entry in data) {
-                 var dataTempEntry = professionalFrame(data[entry]);
-                if (dataTempEntry){
+                var dataTempEntry = professionalFrame(data[entry]);
+                if (dataTempEntry) {
                     dataTemp.push(dataTempEntry);
-                }   
+                }
             }
         } else if (data.length == null) { // Elasticsearch
             for (let key in data) {
@@ -242,9 +242,9 @@ function formatData(data, live) { // Amateur didn't have live
                     if (typeof data[key] === 'object') {
                         for (let i in data[key]) {
                             var dataTempEntry = professionalFrame(data[key][i]);
-                            if (dataTempEntry){
+                            if (dataTempEntry) {
                                 dataTemp.push(dataTempEntry);
-                            }   
+                            }
                         }
                     }
                 }
@@ -252,9 +252,9 @@ function formatData(data, live) { // Amateur didn't have live
         } else { // AWS
             for (var i = data.length - 1; i >= 0; i--) {
                 var dataTempEntry = professionalFrame(data[i]);
-                if (dataTempEntry){
+                if (dataTempEntry) {
                     dataTemp.push(dataTempEntry);
-                }  
+                }
             }
         }
     }
@@ -286,10 +286,10 @@ function formatData(data, live) { // Amateur didn't have live
                             }
                             if (data[key][i].frequency && typeof data[key][i].frequency === "number") {
                                 data[key][i].uploaders[0].frequency = + data[key][i].frequency.toFixed(4);
-                            } 
+                            }
                             if (data[key][i].tone_spacing && typeof data[key][i].tone_spacing === "number") {
                                 data[key][i].uploaders[0].tone_spacing = + data[key][i].tone_spacing.toFixed(1);
-                            } 
+                            }
                         }
                         for (let entry in data[key][i].uploaders) {
                             // This check should probably be done using a modulation field, but this still works I guess..
@@ -302,7 +302,7 @@ function formatData(data, live) { // Amateur didn't have live
                             } else {
                                 uploader_callsign = data[key][i].uploaders[entry].uploader_callsign
                                 dataTempEntry.callsign[uploader_callsign] = {};
-        
+
                                 if (data[key][i].uploaders[entry].snr && typeof data[key][i].uploaders[entry].snr === "number") {
                                     dataTempEntry.callsign[uploader_callsign].snr = + data[key][i].uploaders[entry].snr.toFixed(1);
                                 }
@@ -311,11 +311,11 @@ function formatData(data, live) { // Amateur didn't have live
                                 }
                                 if (data[key][i].uploaders[entry].frequency && typeof data[key][i].uploaders[entry].frequency === "number") {
                                     dataTempEntry.callsign[uploader_callsign].frequency = + data[key][i].uploaders[entry].frequency.toFixed(4);
-                                }  
+                                }
                                 if (data[key][i].uploaders[entry].tone_spacing && typeof data[key][i].uploaders[entry].tone_spacing === "number") {
                                     dataTempEntry.callsign[uploader_callsign].tone_spacing = + data[key][i].uploaders[entry].tone_spacing.toFixed(1);
-                                }  
-        
+                                }
+
                             }
                         }
                         dataTempEntry.gps_alt = parseFloat((data[key][i].alt).toPrecision(8));
@@ -327,14 +327,14 @@ function formatData(data, live) { // Amateur didn't have live
                             continue;
                         }
                         // Testing payload filter.
-                        if (data[key][i].telemetry_hidden && !showTesting){
+                        if (data[key][i].telemetry_hidden && !showTesting) {
                             continue;
                         }
                         // No GPS lock filter. Filter out positions with sats = 0, if sats is provided.
                         // The historical data API will do this already, but we need this to filter out data
                         // coming in via websockets.
-                        if (data[key][i].hasOwnProperty("sats")){
-                            if (data[key][i].sats == 0){
+                        if (data[key][i].hasOwnProperty("sats")) {
+                            if (data[key][i].sats == 0) {
                                 continue;
                             }
                         }
@@ -373,20 +373,20 @@ function formatData(data, live) { // Amateur didn't have live
                         // Determine if this payload is a WSPR payload
                         // We determine this through either the modulation field, or comment field.
                         var wspr_payload = false;
-                        if (data[key][i].hasOwnProperty("modulation")){
-                            if(data[key][i].modulation.includes("WSPR")){
+                        if (data[key][i].hasOwnProperty("modulation")) {
+                            if (data[key][i].modulation.includes("WSPR")) {
                                 wspr_payload = true;
                             }
                         }
-                        if (data[key][i].hasOwnProperty("comment")){
-                            if(data[key][i].comment.includes("WSPR")){
+                        if (data[key][i].hasOwnProperty("comment")) {
+                            if (data[key][i].comment.includes("WSPR")) {
                                 wspr_payload = true;
                             }
                         }
 
                         // For WSPR payloads, calculate solar elevation.
-                        if(wspr_payload){
-                            dataTempEntry.data['solar_elevation'] = (SunCalc.getPosition(stringToDateUTC(dataTempEntry.gps_time), dataTempEntry.gps_lat, dataTempEntry.gps_lon, dataTempEntry.gps_alt).altitude/rad).toFixed(1);
+                        if (wspr_payload) {
+                            dataTempEntry.data['solar_elevation'] = (SunCalc.getPosition(stringToDateUTC(dataTempEntry.gps_time), dataTempEntry.gps_lat, dataTempEntry.gps_lon, dataTempEntry.gps_alt).altitude / rad).toFixed(1);
                         }
 
 

@@ -8,7 +8,7 @@ var sites = null;
 
 // Calculate the number of historical records for selected date range
 // Set selectable months for selected year
-function getSelectedNumber (station) {
+function getSelectedNumber(station) {
     var popup = $("#popup" + station);
     var targetyear = popup.find("#yearList option:selected").val();
     var targetmonth = popup.find("#monthList option:selected").val();
@@ -32,7 +32,7 @@ function getSelectedNumber (station) {
 
     // Update selected field & hide months if no data
     var months = ["all", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
-    popup.find('#yearList option').each(function() {
+    popup.find('#yearList option').each(function () {
         if ($(this).is(':selected')) {
             $(this).attr("selected", "selected");
             var selectedYear = $(this).val();
@@ -45,7 +45,7 @@ function getSelectedNumber (station) {
         }
     });
 
-    popup.find('#monthList option').each(function() {
+    popup.find('#monthList option').each(function () {
         if (!months.includes($(this).val())) {
             $(this).hide();
         } else {
@@ -63,11 +63,11 @@ function getSelectedNumber (station) {
 }
 
 // Get initial summary data for station, courtesy of TimMcMahon
-function getHistorical (id, callback, continuation) {
+function getHistorical(id, callback, continuation) {
     var prefix = 'launchsites/' + id + '/';
     var params = {
         Prefix: prefix,
-    }; 
+    };
 
     if (typeof continuation !== 'undefined') {
         params.ContinuationToken = continuation;
@@ -75,17 +75,17 @@ function getHistorical (id, callback, continuation) {
         tempLaunchData = {};
     }
 
-    s3.makeUnauthenticatedRequest('listObjectsV2', params, function(err, data) {
+    s3.makeUnauthenticatedRequest('listObjectsV2', params, function (err, data) {
         if (err) {
             console.log(err, err.stack);
         } else {
             var tempSerials = [];
             for (var i = 0; i < data.Contents.length; i++) {
                 // Sort data into year and month groups
-                var date = data.Contents[i].Key.substring(prefix.length).substring(0,10);
-                var year = date.substring(0,4);
-                var month = date.substring(5,7);
-                var serial = data.Contents[i].Key.substring(prefix.length+11).slice(0, -5);
+                var date = data.Contents[i].Key.substring(prefix.length).substring(0, 10);
+                var year = date.substring(0, 4);
+                var month = date.substring(5, 7);
+                var serial = data.Contents[i].Key.substring(prefix.length + 11).slice(0, -5);
                 if (tempLaunchData.hasOwnProperty(year)) {
                     if (tempLaunchData[year].hasOwnProperty(month)) {
                         if (!tempSerials.includes(serial)) {
@@ -113,19 +113,19 @@ function getHistorical (id, callback, continuation) {
                 callback(tempLaunchData);
             }
         }
-    });   
+    });
 }
 
 // Download summary data from AWS S3
-function downloadHistorical (suffix) {
+function downloadHistorical(suffix) {
     var url = "https://history.sondehub.org/" + suffix;
     var ajaxReq = $.ajax({
         type: "GET",
         url: url,
         dataType: "json",
-        tryCount : 0,
-        retryLimit : 3, // Retry max of 3 times
-        error : function(xhr, textStatus, errorThrown ) {
+        tryCount: 0,
+        retryLimit: 3, // Retry max of 3 times
+        error: function (xhr, textStatus, errorThrown) {
             if (textStatus == 'timeout') {
                 this.tryCount++;
                 if (this.tryCount <= this.retryLimit) {
@@ -142,7 +142,7 @@ function downloadHistorical (suffix) {
 }
 
 // Draw historic summaries to map
-function drawHistorical (data, station) {
+function drawHistorical(data, station) {
     var landing = data[2];
     var serial = landing.serial;
     var time = landing.datetime;
@@ -162,7 +162,7 @@ function drawHistorical (data, station) {
             actualAlt = minAlt;
         }
 
-        var normalisedAlt = ((actualAlt-minAlt)/(maxAlt-minAlt));
+        var normalisedAlt = ((actualAlt - minAlt) / (maxAlt - minAlt));
         var iconColour = ConvertRGBtoHex(evaluate_cmap(normalisedAlt, 'turbo'));
 
         // Check if we have recovery data for it
@@ -177,9 +177,9 @@ function drawHistorical (data, station) {
         var popup = new L.popup({ autoClose: false, closeOnClick: false }).setContent(serial);
 
         if (!recovered) {
-            var marker = L.circleMarker([landing.lat, landing.lon], {fillColor: "white", color: iconColour, weight: 3, radius: 5, fillOpacity:1});
+            var marker = L.circleMarker([landing.lat, landing.lon], { fillColor: "white", color: iconColour, weight: 3, radius: 5, fillOpacity: 1 });
         } else {
-            var marker = L.circleMarker([landing.lat, landing.lon], {fillColor: "grey", color: iconColour, weight: 3, radius: 5, fillOpacity:1});
+            var marker = L.circleMarker([landing.lat, landing.lon], { fillColor: "grey", color: iconColour, weight: 3, radius: 5, fillOpacity: 1 });
         }
 
         marker.bindPopup(popup);
@@ -187,16 +187,16 @@ function drawHistorical (data, station) {
         div = document.createElement('div');
 
         html = "<div style='line-height:16px;position:relative;'>";
-        html += "<div>"+serial+" <span style=''>("+time+")</span></div>";
+        html += "<div>" + serial + " <span style=''>(" + time + ")</span></div>";
         html += "<hr style='margin:5px 0px'>";
-        html += "<div><b>Last Position:&nbsp;</b>"+format_coordinates(landing.lat, landing.lon, serial)+"</div>";
+        html += "<div><b>Last Position:&nbsp;</b>" + format_coordinates(landing.lat, landing.lon, serial) + "</div>";
 
         var imp = offline.get('opt_imperial');
         var text_alt = Number((imp) ? Math.floor(3.2808399 * parseInt(landing.alt)) : parseInt(landing.alt)).toLocaleString("us");
-        text_alt += "&nbsp;" + ((imp) ? 'ft':'m');
+        text_alt += "&nbsp;" + ((imp) ? 'ft' : 'm');
 
-        html += "<div><b>Altitude:&nbsp;</b>"+text_alt+"</div>";
-        html += "<div><b>Time (Viewer Local):&nbsp;</b>"+formatDate(stringToDateUTC(time))+"</div>";
+        html += "<div><b>Altitude:&nbsp;</b>" + text_alt + "</div>";
+        html += "<div><b>Time (Viewer Local):&nbsp;</b>" + formatDate(stringToDateUTC(time)) + "</div>";
         html += "<div><b>Sonde Type:&nbsp;</b><span class='landing_sonde_type'>Unknown</span></div>"
 
         html += "<hr style='margin:0px;margin-top:5px'>";
@@ -220,8 +220,8 @@ function drawHistorical (data, station) {
 
 
         div.getElementsByClassName("recovery_path")[0].textContent = serial
-        div.getElementsByClassName("recovery_path")[0].onclick = function(){
-          showRecoveredMap(serial)
+        div.getElementsByClassName("recovery_path")[0].onclick = function () {
+            showRecoveredMap(serial)
         }
 
         if (landing.hasOwnProperty("type")) {
@@ -236,10 +236,10 @@ function drawHistorical (data, station) {
             _recovered_text = recovery_info.recovered ? " Recovered" : "Not Recovered";
 
             // Override text is planned field exists and is true
-            if(recovery_info.hasOwnProperty('planned')){
-              if(recovery_info.planned == true){
-                  _recovered_text = " Recovery Planned";
-              }
+            if (recovery_info.hasOwnProperty('planned')) {
+                if (recovery_info.planned == true) {
+                    _recovered_text = " Recovery Planned";
+                }
             }
             div.getElementsByClassName("recovery_text")[0].textContent = recovery_info.serial + _recovered_text;
             div.getElementsByClassName("recovery_time")[0].textContent = formatDate(stringToDateUTC(recovery_info.datetime));
@@ -259,7 +259,7 @@ function drawHistorical (data, station) {
 }
 
 // Delete historic summaries from map
-function deleteHistorical (station) {
+function deleteHistorical(station) {
     var popup = $("#popup" + station);
     var deleteHistorical = popup.find("#deleteHistorical");
     var historicalDelete = $("#historicalControlButton");
@@ -312,7 +312,7 @@ function deleteHistoricalButton() {
     }
 
     // Cancel any queued or ongoing historical requests
-    for (i=0; i < historicalAjax.length; i++) {
+    for (i = 0; i < historicalAjax.length; i++) {
         historicalAjax[i].abort();
     }
 
@@ -356,7 +356,7 @@ function deletePredictionButton() {
     launchPredictions = {};
 
     // Cancel any queued or ongoing launch site prediction requests
-    for (i=0; i < predictionAjax.length; i++) {
+    for (i = 0; i < predictionAjax.length; i++) {
         predictionAjax[i].abort();
     }
 
@@ -367,7 +367,7 @@ function deletePredictionButton() {
 }
 
 // Master function to display historic summaries
-function showHistorical (station, marker) {
+function showHistorical(station, marker) {
     var popup = $("#popup" + station);
     var realpopup = launches.getLayer(marker).getPopup();
     var submit = popup.find("#submit");
@@ -420,13 +420,13 @@ function showHistorical (station, marker) {
             url: recovered_sondes_url,
             data: data_str,
             dataType: "json",
-            success: function(json) {
+            success: function (json) {
                 for (var i = 0; i < json.length; i++) {
                     historicalPlots[station].data.recovered[json[i].serial] = json[i];
                 }
                 processHistorical()
             },
-            error: function() {
+            error: function () {
                 processHistorical();
             }
         });
@@ -443,14 +443,14 @@ function showHistorical (station, marker) {
         for (let i = 0; i < sondes.length; i++) {
             downloadHistorical(sondes[i]).done(handleData).fail(handleError);
         }
-    
+
         var completed = 0;
-    
+
         function handleData(data) {
             completed += 1;
             try {
                 drawHistorical(data, station);
-            } catch(e) {};
+            } catch (e) { };
             if (completed == sondes.length) {
                 submit.show();
                 submitLoading.hide();
@@ -462,7 +462,7 @@ function showHistorical (station, marker) {
                 historicalPlots[station].data.drawing = false;
             }
         }
-    
+
         function handleError(error) {
             completed += 1;
             if (completed == sondes.length) {
@@ -504,7 +504,7 @@ function historicalLaunchViewer(station, marker) {
         // Find latest year
         var latestYear = "0";
         var latestYears = Object.keys(data);
-        for (var i=0; i < latestYears.length; i++) {
+        for (var i = 0; i < latestYears.length; i++) {
             if (parseInt(latestYears[i]) > parseInt(latestYear)) {
                 latestYear = latestYears[i];
             }
@@ -533,7 +533,7 @@ function historicalLaunchViewer(station, marker) {
         // Find latest month
         var latestMonth = "0";
         var latestMonths = Object.keys(data[latestYear]);
-        for (var i=0; i < latestMonths.length; i++) {
+        for (var i = 0; i < latestMonths.length; i++) {
             if (parseInt(latestMonths[i]) > parseInt(latestMonth)) {
                 latestMonth = latestMonths[i];
             }
@@ -549,7 +549,7 @@ function historicalLaunchViewer(station, marker) {
         monthList.appendChild(option);
         var months = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
         var monthsText = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
-        for (var i=0; i < months.length; i++) {
+        for (var i = 0; i < months.length; i++) {
             var option = document.createElement("option");
             option.value = months[i];
             option.text = monthsText[i];
@@ -558,7 +558,7 @@ function historicalLaunchViewer(station, marker) {
             }
             monthList.appendChild(option);
         }
-        
+
 
         // Calculate total launches
         var totalLaunches = 0;
@@ -571,7 +571,7 @@ function historicalLaunchViewer(station, marker) {
                 }
             }
         }
-        
+
         // Generate HTML
         var popupContent = "<br><hr style='margin-bottom:0;'><br>Launches Selected: <span id='launchCount'>" + totalLaunches + "</span><br>";
         popupContent += "<form onchange='getSelectedNumber(\"" + station + "\")'><label for='year'>Year:</label>" + yearList.outerHTML;
@@ -639,7 +639,7 @@ function launchSitePredictions(times, station, properties, marker, id) {
                 date.setUTCSeconds(0);
                 date.setUTCMilliseconds(0);
                 // launch time 45 minutes before target time
-                date.setUTCMinutes( date.getUTCMinutes() - 45 );
+                date.setUTCMinutes(date.getUTCMinutes() - 45);
                 while (date < now) {
                     if (time[0] == 0) {
                         date.setUTCDate(date.getUTCDate() + 1);
@@ -651,13 +651,13 @@ function launchSitePredictions(times, station, properties, marker, id) {
                     if (time[0] == 0) {
                         date.setUTCDate(date.getUTCDate() + day);
                     } else {
-                        date.setUTCDate(date.getUTCDate() + (7*day));
+                        date.setUTCDate(date.getUTCDate() + (7 * day));
                     }
                 }
                 if (count < maxCount) {
                     if (((date - now) / 36e5) < 170) {
-                        if (!dates.includes(date.toISOString().split('.')[0]+"Z")) {
-                            dates.push(date.toISOString().split('.')[0]+"Z");
+                        if (!dates.includes(date.toISOString().split('.')[0] + "Z")) {
+                            dates.push(date.toISOString().split('.')[0] + "Z");
                             count += 1;
                         }
                     }
@@ -669,7 +669,7 @@ function launchSitePredictions(times, station, properties, marker, id) {
     } else {
         var date = new Date();
         var dates = [];
-        dates.push(date.toISOString().split('.')[0]+"Z");
+        dates.push(date.toISOString().split('.')[0] + "Z");
     }
     var completed = 0;
     var predictionDelete = $("#predictionControlButton");
@@ -705,12 +705,12 @@ function launchSitePredictions(times, station, properties, marker, id) {
     }
 }
 
-function plotPrediction (data, dates, marker, properties) {
+function plotPrediction(data, dates, marker, properties) {
     if (!launchPredictions.hasOwnProperty(marker)) {
         launchPredictions[marker] = {};
     }
-    launchPredictions[marker][dates.indexOf(data.request.launch_datetime)+1] = {};
-    plot = launchPredictions[marker][dates.indexOf(data.request.launch_datetime)+1];
+    launchPredictions[marker][dates.indexOf(data.request.launch_datetime) + 1] = {};
+    plot = launchPredictions[marker][dates.indexOf(data.request.launch_datetime) + 1];
 
     ascent = data.prediction[0].trajectory;
     descent = data.prediction[1].trajectory;
@@ -731,16 +731,16 @@ function plotPrediction (data, dates, marker, properties) {
         }
         predictionPath.push([descent[x].latitude, longitude]);
     };
-    var burstPoint = ascent[ascent.length-1];
-    var landingPoint = descent[descent.length-1];
+    var burstPoint = ascent[ascent.length - 1];
+    var landingPoint = descent[descent.length - 1];
 
-    plot.predictionPath = new L.polyline(predictionPath, {color: 'red'}).addTo(map);
+    plot.predictionPath = new L.polyline(predictionPath, { color: 'red' }).addTo(map);
 
     burstIconImage = host_url + markers_url + "balloon-pop.png";
 
     burstIcon = new L.icon({
         iconUrl: burstIconImage,
-        iconSize: [20,20],
+        iconSize: [20, 20],
         iconAnchor: [10, 10],
     });
 
@@ -756,7 +756,7 @@ function plotPrediction (data, dates, marker, properties) {
 
     var burstTime = new Date(burstPoint.datetime);
     var burstTooltip = "<b>Time: </b>" + burstTime.toLocaleString() + "<br><b>Altitude: </b>" + Math.round(burstPoint.altitude) + "m";
-    plot.burstMarker.bindTooltip(burstTooltip, {offset: [5,0]});
+    plot.burstMarker.bindTooltip(burstTooltip, { offset: [5, 0] });
 
     if (landingPoint.longitude > 180.0) {
         var landingLongitude = landingPoint.longitude - 360.0;
@@ -765,26 +765,26 @@ function plotPrediction (data, dates, marker, properties) {
     }
 
     plot.landingMarker = new L.marker([landingPoint.latitude, landingLongitude], {
-        icon: new L.NumberedDivIcon({number: dates.indexOf(data.request.launch_datetime)+1})
+        icon: new L.NumberedDivIcon({ number: dates.indexOf(data.request.launch_datetime) + 1 })
     }).addTo(map);
 
     var coords_text = format_coordinates(landingPoint.latitude, landingLongitude, "Prediction");
 
     var landingTime = new Date(landingPoint.datetime);
     if (properties[3] != "" && properties[4] != "") {
-        var landingTooltip = "<b>Time:</b> " + landingTime.toLocaleString() + "<br><b>Model Dataset:</b> " + data.request.dataset + 
-        "<br><b>Prediction:</b> " + coords_text + 
-        "<br><b>Model Assumptions:</b><br>- " + data.request.ascent_rate + "m/s ascent<br>- " + data.request.burst_altitude + "m burst altitude (" + properties[3] + " samples)<br>- " + data.request.descent_rate + "m/s descent (" + properties[4] + " samples)";
+        var landingTooltip = "<b>Time:</b> " + landingTime.toLocaleString() + "<br><b>Model Dataset:</b> " + data.request.dataset +
+            "<br><b>Prediction:</b> " + coords_text +
+            "<br><b>Model Assumptions:</b><br>- " + data.request.ascent_rate + "m/s ascent<br>- " + data.request.burst_altitude + "m burst altitude (" + properties[3] + " samples)<br>- " + data.request.descent_rate + "m/s descent (" + properties[4] + " samples)";
     } else {
-        var landingTooltip = "<b>Time:</b> " + landingTime.toLocaleString() + "<br><b>Model Dataset:</b> " + data.request.dataset + 
-        "<br><b>Prediction:</b>" + coords_text + 
-        "<br><b>Model Assumptions:</b><br>- " + data.request.ascent_rate + "m/s ascent<br>- " + data.request.burst_altitude + "m burst altitude<br>- " + data.request.descent_rate + "m/s descent";
+        var landingTooltip = "<b>Time:</b> " + landingTime.toLocaleString() + "<br><b>Model Dataset:</b> " + data.request.dataset +
+            "<br><b>Prediction:</b>" + coords_text +
+            "<br><b>Model Assumptions:</b><br>- " + data.request.ascent_rate + "m/s ascent<br>- " + data.request.burst_altitude + "m burst altitude<br>- " + data.request.descent_rate + "m/s descent";
     }
- 
+
     plot.landingMarker.bindPopup(landingTooltip, { autoClose: false, closeOnClick: false })
-    .on('click', function (e) {
-        this.openPopup();
-    });
+        .on('click', function (e) {
+            this.openPopup();
+        });
 
 }
 
@@ -825,7 +825,7 @@ function getLaunchSites() {
         type: "GET",
         url: launches_url,
         dataType: "json",
-        success: function(json) {
+        success: function (json) {
             sites = json;
             generateLaunchSites();
         }
@@ -845,7 +845,7 @@ function generateLaunchSites() {
             var burst_altitude = 26000;
             var burst_samples = "";
             var descent_samples = "";
-            var marker = new L.circleMarker(latlon, {color: '#696969', fillColor: "white", radius: Math.min(map.getZoom(),8)});
+            var marker = new L.circleMarker(latlon, { color: '#696969', fillColor: "white", radius: Math.min(map.getZoom(), 8) });
             var popup = new L.popup({ autoClose: false, closeOnClick: false });
             marker.title = key;
             marker.bindPopup(popup);
@@ -869,7 +869,7 @@ function generateLaunchSites() {
                     } else {
                         sondesList += sondes[y][0] + " (unknown WMO code)";
                     }
-                    if (y < sondes.length-1) {
+                    if (y < sondes.length - 1) {
                         sondesList += ", ";
                     }
                 }
@@ -880,7 +880,7 @@ function generateLaunchSites() {
                 }
                 popupContent += "<font style='font-size: 13px'>" + sites[key].station_name + "</font><br><br><b>Sondes launched:</b> " + sondesList;
             }
-        
+
             // Generate prefilled suggestion form
             var popupLink = "https://docs.google.com/forms/d/e/1FAIpQLSfIbBSQMZOXpNE4VpK4BqUbKDPCWCDgU9QxYgmhh-JD-JGSsQ/viewform?usp=pp_url&entry.796606853=Modify+Existing+Site";
             popupLink += "&entry.749833526=" + key;
@@ -949,12 +949,12 @@ function generateLaunchSites() {
                     popupContent += sites[key]['times'][x].split(":")[1] + ":" + sites[key]['times'][x].split(":")[2] + " UTC";
                 }
             }
-                
+
             // Show notes if provided
             if (sites[key].hasOwnProperty('notes')) {
                 popupContent += "<br><b>Notes:</b> " + sites[key]["notes"];
             }
-                
+
             popupContent += "<br><b>Know when this site launches?</b> Contribute <a href='" + popupLink + "' target='_blank'>here</a>";
             popupContent += "<br><b>Site Code:</b> " + key;
             popupContent += "<br>Launch times are <a href='https://forecast.weather.gov/glossary.php?word=synop' target='_blank'>synoptic times</a>. Sonde launches may occur up to 1 hr prior to this."
