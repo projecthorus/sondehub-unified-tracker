@@ -1562,7 +1562,7 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
           output += "<div class='desktop-mode'><b>" + name + ":&nbsp;</b>" + v + suffix + "</div>";
       } else {
           if (tooltip != "") {
-            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + ' <div class="tooltip">🛈<span class="tooltiptext">' + tooltip + '</span></div></dd>';
+            output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + ' <div class="tooltip">ⓘ<span class="tooltiptext">' + tooltip + '</span></div></dd>';
           } else {
             output += "<dt class='desktop-mode'>" + v + suffix + "</dt><dd class='desktop-mode'>" + name + "</dd>";
           }
