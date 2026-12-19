@@ -2281,14 +2281,14 @@ function updateVehicleInfo(vcallsign, newPosition) {
             }
         } else {
             // pan to selected vehicle
-            followVehicle(callsign);
+            followVehicle(callsign, false, true);
         }
     });
 
     // follow vehicle by clicking on data
     data.addEventListener("click", (event) => {
         event.stopPropagation();
-        followVehicle(callsign);
+        followVehicle(callsign, false, true);
     });
 
     // Amateur. Hides / Shows Balloon's path
@@ -5538,5 +5538,5 @@ function isInt(n) {
 function onVehicleClick(e) {
     // payload is for balloon. title is for chasecar
     var _vehicle_id = e.target.options.payload ?? e.target.options.title;
-    followVehicle(_vehicle_id, !wvar.zoom, true);
+    followVehicle(_vehicle_id, false, true);
 };
