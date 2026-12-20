@@ -2554,7 +2554,9 @@ function set_polyline_visibility(vcallsign, val) {
         }
     }
 
-    map.removeLayer(mapInfoBox); // Professional Only
+    // This was removing the info box on every new telemetry frame update.
+    // We should probably remove it when the user selects a different sonde somehow.
+    //map.removeLayer(mapInfoBox); // Professional Only
 }
 
 function removePrediction(vcallsign) {
@@ -3119,11 +3121,11 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
     text_alt += "&nbsp;" + ((imp) ? 'ft' : 'm');
 
     html += "<div><b>Altitude:&nbsp;</b><span class='new_path_alt'>" + text_alt + "</span></div>";
-    html += "<div><b>Time (Viewer Local):&nbsp;</b><span class='new_path_time_short'><" + formatDate(stringToDateUTC(date)) + "</span></div>";
+    html += "<div><b>Time (Viewer Local):&nbsp;</b><span class='new_path_time_short'>" + formatDate(stringToDateUTC(date)) + "</span></div>";
 
     var value = vehicle.path_length;
 
-    html += "<div><b>Distance:&nbsp;</b>";
+    html += "<div><b>Path Length:&nbsp;</b>";
 
     if (offline.get('opt_imperial')) {
         html += Math.round(value * 0.000621371192) + "&nbsp;mi";
@@ -3131,7 +3133,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
         html += Math.round(value / 10) / 100 + "&nbsp;km";
     }
 
-    html += "<span class='new_path_time_distance'></span></div></div>"; // Not in Amateur
+    html += "</div></div>";
 
     html += "<div><b>Duration:&nbsp;</b><span class='new_path_duration'></span>" + format_time_friendly(vehicle.start_time, convert_time(vehicle.curr_position.gps_time)) + "</span></div>";
 
@@ -3208,10 +3210,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
 
     var callsign_list = [];
 
-    callsigns = isProfessional() ? data.uploaders : data.callsign;
-
-    // Lets hope I did a foreach loop correctly.
-    callsigns.forEach((value, index) => {
+    Object.entries(data.callsign || {}).forEach(([callsign, value]) => {
         _new_call = callsign;
         tempFields = [];
         if (value.hasOwnProperty('snr')) {
@@ -3220,7 +3219,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
         if (value.hasOwnProperty('rssi')) {
             tempFields.push(value.rssi.toFixed(0) + " dBm");
         }
-        if (data.value.hasOwnProperty('frequency')) {
+        if (value.hasOwnProperty('frequency')) {
             tempFields.push(value.frequency + " MHz");
         }
         if (tempFields.length > 0) {
@@ -3236,8 +3235,6 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
 
     div.innerHTML = html;
     div.appendChild(callsign_span)
-
-    div.getElementsByClassName("new_path_time_distance")[0].textContent = distance; // Professional 
 
     var prop_parent = div.getElementsByClassName("new_path_props")[0]
     prop(prop_parent, "batt", "Battery Voltage", "V");
