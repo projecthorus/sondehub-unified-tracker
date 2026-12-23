@@ -259,6 +259,11 @@ function formatData(data, live) { // Amateur didn't have live
         }
     }
     else if (isAmateur()) {
+        if (live) { // Websockets
+            if (!data.length) { // handle single sonde
+                data = { "entry": {"entry": data }};
+            }
+        }
         for (let key in data) {
             if (data.hasOwnProperty(key)) {
                 if (typeof data[key] === 'object') {

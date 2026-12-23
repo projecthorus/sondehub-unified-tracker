@@ -4412,7 +4412,7 @@ function liveData() {
             stTimer.classList.remove('friendly-dtime');
         }
         var tracking_sondes = clientTopic.length;
-        if (clientTopic[0] = "sondes-new/#") { // need to subtract one if we are subbed to the slow feed // Only in Professional
+        if (clientTopic[0] == "sondes-new/#") { // need to subtract one if we are subbed to the slow feed // Only in Professional
             tracking_sondes = tracking_sondes - 1;
         }
 
