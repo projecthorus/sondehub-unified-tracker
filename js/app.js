@@ -363,6 +363,7 @@ var CHASE_enabled = null;
 var CHASE_listenerSent = false;
 var CHASE_timer = 0;
 var callsign = "";
+var locateMePending = false;
 
 function checkSize() {
     // we are in landscape mode
@@ -426,12 +427,34 @@ window.onchangeorientation = checkSize;
 
 // functions
 function positionUpdateError(error) {
+    var message;
+
     switch (error.code) {
         case error.PERMISSION_DENIED:
             switchOff(chasecarToggle);
+            message = "Location access denied. Please enable location permissions in your browser settings and try again.";
             break;
+
+        case error.POSITION_UNAVAILABLE:
+            message = "Your position is currently unavailable. Please check that location services are enabled and try again.";
+            break;
+
+        case error.TIMEOUT:
+            message = "Timed out waiting for your position. Please try again.";
+            break;
+
         default:
+            message = "An unknown error occurred while determining your position.";
             break;
+    }
+
+    console.warn("Geolocation error:", error.code, error.message);
+
+    // Only pop up an alert if the user clicked on the button
+    // and re-initialised geolocation.
+    if (locateMePending) {
+        locateMePending = false;
+        alert(message);
     }
 }
 
@@ -492,6 +515,14 @@ var positionUpdateHandle = function (position) {
 
     // add/update marker on the map (sondehub.js)
     updateCurrentPosition(lat, lon);
+
+    // Case where we the user had to click to start geolocation.
+    if (locateMePending) {
+        locateMePending = false;
+        stopFollow();
+        boxOnClick("");
+        map.panTo(new L.LatLng(lat, lon));
+    }
 
     // round the coordinates
     lat = parseInt(lat * 10000) / 10000;  // 4 decimal places (11m accuracy at equator)
@@ -595,6 +626,25 @@ var updateTime = function (date) {
         });
     }
 };
+
+var geolocationWatchId = null;
+
+function startGeolocation() {
+    if (!navigator.geolocation) return;
+
+    if (geolocationWatchId !== null) {
+        navigator.geolocation.clearWatch(geolocationWatchId);
+    }
+
+    geolocationWatchId = navigator.geolocation.watchPosition(
+        positionUpdateHandle,
+        positionUpdateError,
+        {
+            timeout: 15000,
+            maximumAge: 10000
+        }
+    );
+}
 
 window.onload = function () {
     // refresh timebox
@@ -899,15 +949,15 @@ window.onload = function () {
                     // pan map to our current location
                     map.panTo(new L.LatLng(currentPosition.lat, currentPosition.lon));
                 } else {
-                    alert("No position available");
+                    // Maybe the brower didn't allow geolocation on page load
+                    // Try and start it up again.
+                    locateMePending = true;
+                    startGeolocation();
                 }
             });
         });
-        navigator.geolocation.getCurrentPosition(positionUpdateHandle);
 
-        if (navigator.geolocation) {
-            navigator.geolocation.watchPosition(positionUpdateHandle, positionUpdateError);
-        }
+        startGeolocation();
     }
 
     // weather feature
