@@ -103,18 +103,29 @@ function professionalFrame(frame) {
     frame.serial = encodeURIComponent(frame.serial); // hack for xss prevention
 
     var dataTempEntry = {};
-    var station = frame.uploader_callsign;
     dataTempEntry.callsign = {};
-    dataTempEntry.callsign[station] = {};
-    if (frame.snr) {
-        dataTempEntry.callsign[station].snr = frame.snr;
+
+    // Data from sonde/telemetry has a "uploaders" dictionary.
+    // Data from websockets and S3 only have the one frame, with no "uploaders" entry.
+    var uploaders = Array.isArray(frame.uploaders) && frame.uploaders.length
+        ? frame.uploaders
+        : [frame];
+
+    for (var uploader of uploaders) {
+        if (!uploader || !uploader.uploader_callsign) continue;
+
+        dataTempEntry.callsign[uploader.uploader_callsign] = {};
+        if (typeof uploader.snr === "number") {
+            dataTempEntry.callsign[uploader.uploader_callsign].snr = + uploader.snr.toFixed(1);
+        }
+        if (typeof uploader.rssi === "number") {
+            dataTempEntry.callsign[uploader.uploader_callsign].rssi = + uploader.rssi.toFixed(1);
+        }
+        if (typeof uploader.frequency === "number") {
+            dataTempEntry.callsign[uploader.uploader_callsign].frequency = + uploader.frequency.toFixed(4);
+        }
     }
-    if (frame.rssi) {
-        dataTempEntry.callsign[station].rssi = frame.rssi;
-    }
-    if (frame.frequency) {
-        dataTempEntry.callsign[station].frequency = frame.frequency;
-    }
+
     dataTempEntry.gps_alt = frame.alt;
     dataTempEntry.gps_lat = frame.lat;
     dataTempEntry.gps_lon = frame.lon;
