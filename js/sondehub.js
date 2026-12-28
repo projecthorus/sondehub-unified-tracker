@@ -1367,12 +1367,7 @@ function sidebar_update() {
         if (l) { l.style.display = state }
     }
 
-    // Show Horizon Lines - Amateur
-    if (offline.get("opt_hide_horizon")) {
-        showHorizonRings();
-    } else {
-        hideHorizonRings();
-    }
+    updateHorizonVisibility();
 }
 
 
@@ -1734,6 +1729,7 @@ function stopFollow(no_data_reset) {
             }
 
             follow_vehicle = null;
+            hideHorizonRings();
             graph_vehicle = null;
             wvar.focus = "";
         }
@@ -1791,6 +1787,7 @@ function followVehicle(vcallsign, noPan, force) {
         // mark the vehicle as followed
         follow_vehicle = vcallsign;
         vehicles[follow_vehicle].follow = true;
+        updateHorizonVisibility();
 
         // Setting the vehicle as active (open), followed (crosshairs), and scrolling to the vehicle in the list
         var row = document.querySelector("#main .vehicle-list .vehicle" + vehicles[vcallsign].uuid);
@@ -3513,11 +3510,8 @@ function addPosition(position) {
                 } else {
                     map.addLayer(vehicle.marker.shadow);
 
-                    if (!offline.get('opt_hide_horizon') == false) { // Amateur
-                        map.addLayer(vehicle.horizon_circle);
-                        map.addLayer(vehicle.subhorizon_circle);
-                        map.addLayer(vehicle.horizon_circle_title);
-                        map.addLayer(vehicle.subhorizon_circle_title);
+                    if (follow_vehicle === vcallsign) {
+                        updateHorizonVisibility();
                     }
 
                     if (mode == "parachute") {
@@ -3593,11 +3587,6 @@ function addPosition(position) {
                 title: "Line-of-sight (radio) horizon of the payload" // amateur didn't have title
             });
 
-            if (offline.get("opt_hide_horizon")) { // Amateur
-                horizon_circle.addTo(map);
-                horizon_circle_title.addTo(map);
-            }
-
             horizon_circle.on('move', function (e) {
                 try {
                     var latlng = L.latLng(e.target.getBounds()._southWest.lat, ((e.target.getBounds()._northEast.lng + e.target.getBounds()._southWest.lng) / 2));
@@ -3625,11 +3614,6 @@ function addPosition(position) {
                 interactive: true, // Amateur has false,
                 title: "Payload is greater than 5 degrees above the horizon within this circle, which indicates it should be fairly easily receivable."
             });
-
-            if (offline.get("opt_hide_horizon")) { // Amateur
-                subhorizon_circle.addTo(map);
-                subhorizon_circle_title.addTo(map);
-            }
 
             subhorizon_circle.on('move', function (e) {
                 try {
@@ -3816,6 +3800,9 @@ function addPosition(position) {
         }
 
         vehicles[vcallsign] = vehicle_info;
+        if (follow_vehicle === vcallsign) {
+            updateHorizonVisibility();
+        }
     }
 
     var vehicle = vehicles[vcallsign];
@@ -5267,22 +5254,23 @@ function hideHorizonRings() {
 
 
 
-function showHorizonRings() { // Only in Amateur
-    for (var vcallsign in vehicles) {
-        if (vehicles[vcallsign].vehicle_type == "balloon" && (!isVehicleFiltered(vcallsign))) {
-            map.addLayer(vehicles[vcallsign].horizon_circle);
-            map.addLayer(vehicles[vcallsign].subhorizon_circle);
-            map.addLayer(vehicles[vcallsign].horizon_circle_title);
-            map.addLayer(vehicles[vcallsign].subhorizon_circle_title);
-            vehicles[vcallsign].horizon_circle.fire("move")
-            vehicles[vcallsign].subhorizon_circle.fire("move")
-        } else if (vehicles[vcallsign].vehicle_type == "balloon") {
-            if (vehicles[vcallsign].horizon_circle) map.removeLayer(vehicles[vcallsign].horizon_circle);
-            if (vehicles[vcallsign].subhorizon_circle) map.removeLayer(vehicles[vcallsign].subhorizon_circle);
-            if (vehicles[vcallsign].horizon_circle_title) map.removeLayer(vehicles[vcallsign].horizon_circle_title);
-            if (vehicles[vcallsign].subhorizon_circle_title) map.removeLayer(vehicles[vcallsign].subhorizon_circle_title);
-        }
-    }
+function updateHorizonVisibility() {
+    hideHorizonRings();
+
+    // The stored option is true when "Show Horizon Rings" is enabled.
+    // We should probably rename these... 
+    if (!offline.get("opt_hide_horizon") || follow_vehicle === null) return;
+
+    var vehicle = vehicles[follow_vehicle];
+    if (!vehicle || vehicle.vehicle_type !== "balloon") return;
+    if (vehicle.marker.mode === "landed" || isVehicleFiltered(follow_vehicle)) return;
+
+    map.addLayer(vehicle.horizon_circle);
+    map.addLayer(vehicle.subhorizon_circle);
+    vehicle.horizon_circle.fire("move");
+    vehicle.subhorizon_circle.fire("move");
+    map.addLayer(vehicle.horizon_circle_title);
+    map.addLayer(vehicle.subhorizon_circle_title);
 }
 
 function hideTitles() {

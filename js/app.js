@@ -879,12 +879,7 @@ window.onload = function () {
                     }
                     break;
                 case "opt_hide_horizon":
-                    if (on) {
-                        showHorizonRings();
-                    }
-                    else {
-                        hideHorizonRings();
-                    }
+                    updateHorizonVisibility();
                     break;
                 case "opt_hide_titles":
                     if (on) {
