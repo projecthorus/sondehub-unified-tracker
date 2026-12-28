@@ -3247,25 +3247,34 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
     div.appendChild(callsign_span)
 
     var prop_parent = div.getElementsByClassName("new_path_props")[0]
-    prop(prop_parent, "batt", "Battery Voltage", "V");
+
+    prop(prop_parent, "manufacturer", "Manufacturer");
+    if (!prop(prop_parent, "subtype", "Sonde Type")) {
+        prop(prop_parent, "type", "Sonde Type")
+    }
+    prop(prop_parent, "modulation", "Modulation");
 
     if (!prop(prop_parent, "tx_frequency", "TX Frequency", "MHz", 3)) {
         prop(prop_parent, "frequency", "Frequency", "MHz", 3);
     }
-
-    prop(prop_parent, "humidity", "Relative Humidity", "%", 1);
-    prop(prop_parent, "manufacturer", "Manufacturer");
-    prop(prop_parent, "pressure", "Pressure", "Pa", 1);
-    prop(prop_parent, "sats", "Satellites");
-    prop(prop_parent, "temp", "Temperature External", "°C", 1);
-
-    // Amateur
-    prop(prop_parent, "modulation", "Modulation");
-    prop(prop_parent, "comment", "Comment");
-
-    if (!prop(prop_parent, "subtype", "Sonde Type")) {
-        prop(prop_parent, "type", "Sonde Type")
+    if (isProfessional()){
+        // For sondes, 'temp' is the external temperature sensor.
+        prop(prop_parent, "temp", "Temperature External", "°C", 1);
+        prop(prop_parent, "humidity", "Relative Humidity", "%", 1);
+        prop(prop_parent, "pressure", "Pressure", "Pa", 1);
     }
+    if(isAmateur()){
+        // We make some different assumptions about fields for amateur payloads
+        prop(prop_parent, "temp", "Temperature", "°C", 1);
+        prop(prop_parent, "comment", "Comment");
+        prop(prop_parent, "ext_temperature", "External Temperature", "°C", 1);
+        prop(prop_parent, "ext_humidity", "Relative Humidity", "%", 1);
+        prop(prop_parent, "ext_pressure", "External Pressure", "hPa", 1);
+        prop(prop_parent, "solar_elevation", "Solar Elevation", "°");
+    }
+    prop(prop_parent, "batt", "Battery Voltage", "V");
+    prop(prop_parent, "sats", "Satellites");
+
     prop(prop_parent, "xdata", "XDATA");
     if (formatted[vehicle.callsign][date].hasOwnProperty("xdata")) {
         div.getElementsByClassName("new_path_xdata_prop")[0].appendChild(xdata_fields)
