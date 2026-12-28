@@ -3138,36 +3138,42 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
 
     html += "<hr style='margin:5px 0px'><div class='new_path_props'></div>"; // Professional ONly
 
-    // Professional Method
+
+    // Helper for formatting telemetry fields.
+    // Fields end up in different places in amateur vs pro
+    var telemetry = isAmateur()
+        ? data.data
+        : formatted[vehicle.callsign][date];
+
     function prop(parent, field_name, description, unit = "", fixed = undefined) {
-        if (data.hasOwnProperty(field_name)) {
-            var div = document.createElement("div")
-            var b = document.createElement("b")
-            b.innerText = description + ": "
-            var span = document.createElement("span")
-            var value = data[field_name];
-            if (fixed) {
-                value = value.toFixed(fixed)
+        if (telemetry.hasOwnProperty(field_name)) {
+            var div = document.createElement("div");
+            var b = document.createElement("b");
+            b.innerText = description + ": ";
+            var span = document.createElement("span");
+            var value = telemetry[field_name];
+            if (fixed !== undefined && typeof value === "number") {
+                value = value.toFixed(fixed);
             }
-            span.textContent = value + " " + unit
-            div.appendChild(b)
-            div.appendChild(span)
-            parent.appendChild(div)
-            return true
+            span.textContent = value + " " + unit;
+            div.appendChild(b);
+            div.appendChild(span);
+            parent.appendChild(div);
+            return true;
         }
-        return false
+        return false;
     }
     var xdata_fields = document.createElement("div");
-    if (data.hasOwnProperty("xdata")) { // Professional Only field
+    if (formatted[vehicle.callsign][date].hasOwnProperty("xdata")) { // Professional Only field
         html += "<hr style='margin:0px;margin-top:5px'>";
         html += "<div style='font-size:11px;'>"
         html += "</div><div class='new_path_xdata_prop'></div>";
-        if (data.hasOwnProperty("pressure")) {
-            xdata_pressure = data.pressure;
+        if (formatted[vehicle.callsign][date].hasOwnProperty("pressure")) {
+            xdata_pressure = formatted[vehicle.callsign][date].pressure;
         } else {
             xdata_pressure = 1100.0;
         }
-        var tempXDATA = parseXDATA(data.xdata, xdata_pressure);
+        var tempXDATA = parseXDATA(formatted[vehicle.callsign][date].xdata, xdata_pressure);
 
         for (let field in tempXDATA) {
             if (tempXDATA.hasOwnProperty(field)) {
@@ -3242,7 +3248,6 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
         prop(prop_parent, "frequency", "Frequency", "MHz", 3);
     }
 
-
     prop(prop_parent, "humidity", "Relative Humidity", "%", 1);
     prop(prop_parent, "manufacturer", "Manufacturer");
     prop(prop_parent, "pressure", "Pressure", "Pa", 1);
@@ -3257,7 +3262,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
         prop(prop_parent, "type", "Sonde Type")
     }
     prop(prop_parent, "xdata", "XDATA");
-    if (data.hasOwnProperty("xdata")) {
+    if (formatted[vehicle.callsign][date].hasOwnProperty("xdata")) {
         div.getElementsByClassName("new_path_xdata_prop")[0].appendChild(xdata_fields)
     }
 
