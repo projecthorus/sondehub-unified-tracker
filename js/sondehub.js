@@ -2935,6 +2935,11 @@ function mapInfoBox_handle_prediction_path(event) {
 
 function mapInfoBox_handle_path(event) {
     var vehicle = event.target.vehicle || vehicles[follow_vehicle];
+ 
+    // Disable track popups for chase cars until we figure out if we want to show anything
+    // for these.
+    if (vehicle.vehicle_type === "car") return;
+ 
     var target = event.latlng;
     var p = vehicle.positions;
 
