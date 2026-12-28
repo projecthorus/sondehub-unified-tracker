@@ -933,6 +933,7 @@ function load() {
     L.Control.PeriodControl = L.Control.extend({
         onAdd: function (map) {
             var div = L.DomUtil.create('div');
+            L.DomEvent.disableClickPropagation(div);
 
             var selectbox = document.createElement("select");
             selectbox.id = "timeperiod"
@@ -1018,6 +1019,7 @@ function load() {
     L.Control.ModulationFilter = L.Control.extend({
         onAdd: function (map) {
             var div = L.DomUtil.create('div');
+            L.DomEvent.disableClickPropagation(div);
 
             div.innerHTML = `<select class="amateur-element" name="modulationfilter" id="modulationfilter" style="width:auto !important;height:30px;" onchange="sidebar_update(this.value);lhash_update();">
                 <option value="all">All</option>
