@@ -598,7 +598,8 @@ function makeQuad(x, y, zoom) {
 
 var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    updateWhenIdle: false
 });
 osm.id = "Mapnik";
 
@@ -606,6 +607,7 @@ var dark_matter = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x
     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="http://cartodb.com/attributions">CartoDB</a>',
     minZoom: 1,
     maxZoom: 19,
+    updateWhenIdle: false
 });
 dark_matter.id = "DarkMatter";
 
@@ -613,6 +615,7 @@ var worldimagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/serv
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
     minZoom: 0,
     maxZoom: 19,
+    updateWhenIdle: false
 });
 worldimagery.id = "WorldImagery";
 
@@ -620,6 +623,7 @@ var stamen_terrain = L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_terr
     minZoom: 0,
     maxZoom: 20,
     attribution: '&copy; <a href="https://stadiamaps.com/" target="_blank">Stadia Maps</a>, &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/about" target="_blank">OpenStreetMap</a> contributors',
+    updateWhenIdle: false
 });
 
 stamen_terrain.id = "Terrain";
@@ -627,13 +631,15 @@ stamen_terrain.id = "Terrain";
 var cartodb_voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_2fdt_1_74fd9ff752215af923da7b6e', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
     subdomains: 'abcd',
-    maxZoom: 19
+    maxZoom: 19,
+    updateWhenIdle: false
 });
 cartodb_voyager.id = "Voyager";
 
 var opentopomap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
     maxZoom: 17,
-    attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+    attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
+    updateWhenIdle: false
 });
 opentopomap.id = "OpenTopoMap";
 
@@ -641,7 +647,8 @@ var highSight = L.tileLayer('https://api.highsight.dev/v1/tiles/{z}/{x}/{y}?key=
     attribution: '&copy; <a href="https://highsight.dev/">HighSight</a>',
     maxZoom: 8,
     minZoom: 3,
-    crossOrigin: true
+    crossOrigin: true,
+    updateWhenIdle: false
 });
 
 highSight.id = "HighSight";

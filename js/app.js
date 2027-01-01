@@ -418,7 +418,7 @@ function checkSize() {
     // this should hide the address bar on mobile phones, when possible
     window.scrollTo(0, 1);
 
-    if (map) map.invalidateSize();
+    if (map) map.invalidateSize({"pan": false});
 }
 
 window.onresize = checkSize;
@@ -657,6 +657,12 @@ window.onload = function () {
 
     var telemetry_graph = document.getElementById('telemetry_graph');
 
+    document.getElementById("map").addEventListener('transitionend', function(){
+        if (map) {
+            map.invalidateSize({"pan": false});
+        }
+    });
+
     var graphOpen = function () {
         var mapE = document.getElementById("map");
         var h = mapE.offsetHeight;
@@ -674,13 +680,12 @@ window.onload = function () {
 
             plot_open = true;
         }
-        // Cancels all animations on the map
-        mapE.getAnimations().forEach((e) => e.pause());
+
         // Sets the height of map to new size
         mapE.style.height = h + "px";
 
         if (map) {
-            map.invalidateSize();
+            map.invalidateSize({"pan": false});
         }
 
         if (plot_open &&
